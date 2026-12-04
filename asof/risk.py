@@ -55,24 +55,32 @@ def load_rf_schedule(path):
     return rows
 
 
-def period_rf_series(sessions, *, risk_free_rate=0.0, rf_schedule=None, periods_per_year=252):
-    """Compute per-session risk-free returns aligned with each return interval in a session list."""
+def period_rf_series(sessions, *, risk_free_rate=0.0, rf_schedule=None, periods_per_year=252, rf_tax_pct=0.0):
+    """Compute per-session risk-free returns aligned with each return interval in a session list.
+
+    rf_tax_pct applies a withholding tax to the risk-free yield (Kenyan T-Bill interest: 15% final tax for
+    residents), so the hurdle is compared on the same after-tax basis as equity returns.
+    """
     if not sessions:
         return []
     if periods_per_year <= 0:
         raise ValueError("periods_per_year must be positive")
+    if not 0.0 <= float(rf_tax_pct) < 100.0:
+        raise ValueError("rf_tax_pct must be in [0, 100)")
+    keep = 1.0 - float(rf_tax_pct) / 100.0
     if rf_schedule:
         days = [d for d, _ in rf_schedule]
         rates = [r for _, r in rf_schedule]
         out = []
         for sess in sessions:
             idx = bisect_right(days, sess) - 1
-            ann = rates[idx] if idx >= 0 else float(risk_free_rate)
+            ann = (rates[idx] if idx >= 0 else float(risk_free_rate)) * keep
             out.append((1.0 + ann) ** (1.0 / periods_per_year) - 1.0)
         return out
     ann = float(risk_free_rate)
     if not isfinite(ann) or ann <= -1.0:
         raise ValueError("risk_free_rate must be finite and greater than -1")
+    ann *= keep
     per = (1.0 + ann) ** (1.0 / periods_per_year) - 1.0 if ann != 0.0 else 0.0
     return [per] * len(sessions)
 

@@ -52,6 +52,7 @@ class FactorBacktestConfig:
     ex_lag_sessions: int = 1
     wht_pct: Decimal = Decimal("5")
     risk_free_rate: float = 0.0
+    rf_wht_pct: float = 15.0
     rf_schedule: tuple | list | None = None
     periods_per_year: int = 252
     start: str | None = None
@@ -87,6 +88,8 @@ class FactorBacktestConfig:
             raise ValueError("wht_pct must be in [0, 100)")
         if not isfinite(self.risk_free_rate) or self.risk_free_rate <= -1.0:
             raise ValueError("risk_free_rate must be finite and greater than -1")
+        if not 0.0 <= float(self.rf_wht_pct) < 100.0:
+            raise ValueError("rf_wht_pct must be in [0, 100)")
         if self.periods_per_year <= 0:
             raise ValueError("periods_per_year must be positive")
         if self.start:
@@ -254,7 +257,7 @@ def _yearly_breakdown(ledger, bench_ledger, div_by_session, initial_cash, cfg):
         s_navs = [prev_nav, *(r["nav"] for r, _ in pairs)]
         yr_rf = period_rf_series(
             yr_sessions, risk_free_rate=cfg.risk_free_rate,
-            rf_schedule=cfg.rf_schedule, periods_per_year=cfg.periods_per_year,
+            rf_schedule=cfg.rf_schedule, periods_per_year=cfg.periods_per_year, rf_tax_pct=cfg.rf_wht_pct,
         )
         peak = prev_nav
         max_dd = ZERO
@@ -693,7 +696,7 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
     bench_navs = [cfg.cash, *(r["nav"] for r in bench["ledger"])]
     rf_rates = period_rf_series(
         sessions, risk_free_rate=cfg.risk_free_rate,
-        rf_schedule=cfg.rf_schedule, periods_per_year=cfg.periods_per_year,
+        rf_schedule=cfg.rf_schedule, periods_per_year=cfg.periods_per_year, rf_tax_pct=cfg.rf_wht_pct,
     )
 
     net_return = strat["final_nav"] / cfg.cash - ONE
@@ -742,6 +745,8 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
         },
         "risk_conventions": {
             "risk_free_rate_annual": float(cfg.risk_free_rate),
+            "rf_wht_pct": float(cfg.rf_wht_pct),
+            "rf_basis": "after_withholding_tax" if cfg.rf_wht_pct else "gross",
             "rf_schedule_used": bool(cfg.rf_schedule),
             "periods_per_year": cfg.periods_per_year,
             "excess_return_basis": "dated_rf_schedule" if cfg.rf_schedule else (

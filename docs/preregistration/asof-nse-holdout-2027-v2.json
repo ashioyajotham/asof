@@ -1,0 +1,178 @@
+{
+  "id": "asof-nse-holdout-2027-v2",
+  "frozen_at": "2026-12-04",
+  "supersedes": {
+    "id": "asof-nse-holdout-2027",
+    "sha256": "1887d15a0222f58cb830738d9ec6d6377c8f18e3d1f71b1630623dfb19381b65"
+  },
+  "amendment_reason": "v1 compared equity returns net of the 5% resident dividend withholding tax against GROSS T-Bill yields. Kenyan T-Bill interest carries a 15% final withholding tax for residents, and gains on NSE-listed shares are exempt from capital gains tax. v2 applies the 15% tax to the risk-free hurdle so both sides are on the same after-tax resident basis. Amended before any holdout session existed (0 of 250); hypotheses, thresholds and predictions are otherwise unchanged.",
+  "exploration_data_end": "2026-11-24",
+  "exploration_universe_sha256": "646ea41e4e263610920ed3c61e3bfaa80fe296de477a1fc1c27ab909298a72df",
+  "holdout": {
+    "start": "2026-11-25",
+    "min_sessions": 250
+  },
+  "risk_free": "docs/cbk-91d-tbill-rates.csv, extended with CBK weekly 91-day auction rates for every holdout week before evaluation",
+  "risk_free_wht_pct": 15,
+  "tax_basis": "Kenyan resident investor: 5% WHT on dividends, 0% CGT on NSE-listed share gains, 15% final WHT on T-Bill interest.",
+  "power_note": "Pseudo-OOS 5d reversal had HAC t = -3.06 over 468 sessions. Scaling by sqrt(250/468) gives an expected |t| near 2.2 at the threshold, so H1 has only moderate power at 250 sessions. A miss at 250 sessions is weak evidence against, not proof of absence.",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "kind": "rank_ic",
+      "statement": "Among NSE listings with 20D ADV >= 500k KES, 20-day losers outperform 20-day winners over the next 5 sessions, measured from the session after the signal, using only traded days.",
+      "factor": "momentum_20d",
+      "horizon": 5,
+      "skip": 1,
+      "require_trade": true,
+      "min_adv": 500000,
+      "prediction": "supported",
+      "decision": {
+        "expected_sign": "negative",
+        "min_abs_t": 2.0,
+        "max_q": 0.05
+      }
+    },
+    {
+      "id": "H2",
+      "kind": "rank_ic",
+      "statement": "H1 also holds in the liquid subset (20D ADV >= 2M KES).",
+      "factor": "momentum_20d",
+      "horizon": 5,
+      "skip": 1,
+      "require_trade": true,
+      "min_adv": 2000000,
+      "prediction": "supported",
+      "decision": {
+        "expected_sign": "negative",
+        "min_abs_t": 2.0,
+        "max_q": 0.05
+      }
+    },
+    {
+      "id": "H3",
+      "kind": "rank_ic",
+      "statement": "60-day losers outperform 60-day winners over the next 5 sessions (skip 1, traded days, ADV >= 500k KES).",
+      "factor": "momentum_60d",
+      "horizon": 5,
+      "skip": 1,
+      "require_trade": true,
+      "min_adv": 500000,
+      "prediction": "supported",
+      "decision": {
+        "expected_sign": "negative",
+        "min_abs_t": 2.0,
+        "max_q": 0.05
+      }
+    },
+    {
+      "id": "H4",
+      "kind": "rank_ic",
+      "statement": "The 20-day reversal extends to a 20-session horizon (skip 1, traded days, ADV >= 500k KES).",
+      "factor": "momentum_20d",
+      "horizon": 20,
+      "skip": 1,
+      "require_trade": true,
+      "min_adv": 500000,
+      "prediction": "not_supported",
+      "decision": {
+        "expected_sign": "negative",
+        "min_abs_t": 2.0,
+        "max_q": 0.05
+      }
+    },
+    {
+      "id": "S1",
+      "kind": "strategy",
+      "statement": "A monthly long-only bottom-5 20-day reversal portfolio beats CBK 91-day T-Bills on a risk-adjusted basis after 180/15 bps costs.",
+      "config": {
+        "factor": "momentum_20d",
+        "direction": "bottom",
+        "top_n": 5,
+        "rebalance": "monthly",
+        "min_adv": 500000,
+        "max_weight": "0.35",
+        "max_sector_weight": "0.40",
+        "fee_bps": "180",
+        "slippage_bps": "15",
+        "dividend_mode": "strict",
+        "wht_pct": "5"
+      },
+      "prediction": "not_supported",
+      "decision": {
+        "metric": "sharpe_excess_rf",
+        "greater_than": 0
+      }
+    },
+    {
+      "id": "S2",
+      "kind": "strategy",
+      "statement": "A quarterly, rank-buffered bottom-5 20-day reversal portfolio beats the equal-weight liquid NSE benchmark after 180/15 bps costs.",
+      "config": {
+        "factor": "momentum_20d",
+        "direction": "bottom",
+        "top_n": 5,
+        "rebalance": "quarterly",
+        "rank_buffer": 5,
+        "min_adv": 500000,
+        "max_weight": "0.35",
+        "max_sector_weight": "0.40",
+        "fee_bps": "180",
+        "slippage_bps": "15",
+        "dividend_mode": "strict",
+        "wht_pct": "5"
+      },
+      "prediction": "not_supported",
+      "decision": {
+        "metric": "active_return",
+        "greater_than": 0
+      }
+    },
+    {
+      "id": "S3",
+      "kind": "strategy",
+      "statement": "A monthly top-3 dividend-yield portfolio beats the equal-weight liquid NSE benchmark after 180/15 bps costs.",
+      "config": {
+        "factor": "dividend_yield",
+        "direction": "top",
+        "top_n": 3,
+        "rebalance": "monthly",
+        "min_adv": 500000,
+        "max_weight": "0.40",
+        "max_sector_weight": "0.40",
+        "fee_bps": "180",
+        "slippage_bps": "15",
+        "dividend_mode": "strict",
+        "wht_pct": "5"
+      },
+      "prediction": "not_supported",
+      "decision": {
+        "metric": "active_return",
+        "greater_than": 0
+      }
+    },
+    {
+      "id": "S4",
+      "kind": "strategy",
+      "statement": "A monthly top-5 20-day momentum portfolio beats CBK 91-day T-Bills on a risk-adjusted basis after 180/15 bps costs.",
+      "config": {
+        "factor": "momentum_20d",
+        "direction": "top",
+        "top_n": 5,
+        "rebalance": "monthly",
+        "min_adv": 500000,
+        "max_weight": "0.35",
+        "max_sector_weight": "0.40",
+        "fee_bps": "180",
+        "slippage_bps": "15",
+        "dividend_mode": "strict",
+        "wht_pct": "5"
+      },
+      "prediction": "not_supported",
+      "decision": {
+        "metric": "sharpe_excess_rf",
+        "greater_than": 0
+      }
+    }
+  ]
+}

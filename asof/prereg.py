@@ -47,17 +47,21 @@ def load_spec(path):
     return spec, hashlib.sha256(raw).hexdigest()
 
 
-def _strategy_config(hyp, start, end, risk_free_rate, rf_schedule):
+def _strategy_config(hyp, start, end, risk_free_rate, rf_schedule, rf_wht_pct):
     kwargs = dict(hyp["config"])
     for key in DECIMAL_KEYS:
         if kwargs.get(key) is not None:
             kwargs[key] = Decimal(str(kwargs[key]))
-    return FactorBacktestConfig(**kwargs, risk_free_rate=risk_free_rate, rf_schedule=rf_schedule, start=start, end=end)
+    return FactorBacktestConfig(**kwargs, risk_free_rate=risk_free_rate, rf_schedule=rf_schedule,
+                                rf_wht_pct=rf_wht_pct, start=start, end=end)
 
 
 def evaluate_preregistration(spec_path, universe_dir, *, catalog_dir=None, risk_free_rate=0.0, rf_schedule=None):
     """Evaluate a frozen spec strictly on holdout sessions; refuses to score before min_sessions accrue."""
     spec, digest = load_spec(spec_path)
+    # The risk-free tax basis is part of the frozen spec, never a run-time choice. Specs that predate the
+    # field are evaluated exactly as frozen (gross yields).
+    rf_wht_pct = float(spec.get("risk_free_wht_pct", 0.0))
     universe = load_universe(universe_dir)
     hold = spec["holdout"]
     start, end = hold["start"], hold.get("end")
@@ -72,6 +76,8 @@ def evaluate_preregistration(spec_path, universe_dir, *, catalog_dir=None, risk_
         "holdout_sessions": len(hold_sessions),
         "min_sessions_required": int(hold["min_sessions"]),
         "hypotheses_count": len(spec["hypotheses"]),
+        "risk_free_wht_pct": rf_wht_pct,
+        "supersedes": spec.get("supersedes"),
     }
     if len(hold_sessions) < int(hold["min_sessions"]):
         return {
@@ -102,7 +108,7 @@ def evaluate_preregistration(spec_path, universe_dir, *, catalog_dir=None, risk_
                             "prediction": hyp["prediction"], "decision": hyp["decision"], "metrics": metrics})
         else:
             try:
-                rep = backtest_factor(universe, _strategy_config(hyp, start, end, risk_free_rate, rf_schedule),
+                rep = backtest_factor(universe, _strategy_config(hyp, start, end, risk_free_rate, rf_schedule, rf_wht_pct),
                                       catalog_dir=catalog_dir)
                 attr = rep["benchmark_attribution"] or {}
                 metrics = {

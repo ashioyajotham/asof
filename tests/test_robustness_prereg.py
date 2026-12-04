@@ -124,3 +124,35 @@ def test_preregistration_scores_only_holdout_sessions_once_threshold_met(tmp_pat
     for res in rep["results"]:
         assert res["outcome"] in {"supported", "not_supported"}
         assert isinstance(res["prediction_correct"], bool)
+
+
+def test_after_tax_risk_free_hurdle_is_lower_and_frozen_in_spec(tmp_path):
+    from asof.risk import period_rf_series
+
+    gross = period_rf_series(["2024-06-03"], risk_free_rate=0.16, periods_per_year=252)[0]
+    net = period_rf_series(["2024-06-03"], risk_free_rate=0.16, periods_per_year=252, rf_tax_pct=15)[0]
+    assert net < gross
+    assert abs(((1 + net) ** 252 - 1) - 0.16 * 0.85) < 1e-9
+
+    uni_dir, days = _noisy_universe(tmp_path)
+    universe = load_universe(uni_dir)
+    common = dict(factor="momentum_20d", direction="bottom", top_n=2, max_weight=Decimal("0.5"),
+                  include_dividends=False, risk_free_rate=0.16)
+    rep_net = backtest_factor(universe, FactorBacktestConfig(**common))  # default rf_wht_pct=15
+    rep_gross = backtest_factor(universe, FactorBacktestConfig(**common, rf_wht_pct=0))
+    assert rep_net["risk_conventions"]["rf_basis"] == "after_withholding_tax"
+    assert rep_net["sharpe_ratio"] > rep_gross["sharpe_ratio"]
+
+    # A spec's tax basis governs evaluation; a spec without the field is evaluated as frozen (gross).
+    spec_path = _write_spec(tmp_path / "spec.json", start=days[60].isoformat(), min_sessions=40)
+    spec = json.loads(spec_path.read_text())
+    spec["id"] = "test-holdout-v2"
+    spec["risk_free_wht_pct"] = 15
+    spec_v2 = tmp_path / "spec_v2.json"
+    spec_v2.write_text(json.dumps(spec, indent=2) + "\n")
+    rep_v1 = evaluate_preregistration(spec_path, uni_dir, risk_free_rate=0.16)
+    rep_v2 = evaluate_preregistration(spec_v2, uni_dir, risk_free_rate=0.16)
+    assert rep_v1["risk_free_wht_pct"] == 0.0 and rep_v2["risk_free_wht_pct"] == 15.0
+    s1_v1 = {r["id"]: r for r in rep_v1["results"]}["S1"]["metrics"]["sharpe_excess_rf"]
+    s1_v2 = {r["id"]: r for r in rep_v2["results"]}["S1"]["metrics"]["sharpe_excess_rf"]
+    assert s1_v2 > s1_v1

@@ -179,6 +179,8 @@ def get_parser():
     fbt.add_argument("--risk-free-rate", type=float, default=0.0,
                      help="annualized risk-free rate for excess Sharpe/Sortino (e.g. 0.12 for 12%% KES T-Bills)")
     fbt.add_argument("--rf-schedule", type=Path, help="optional dated risk-free rate CSV/JSON (date,annual_rate)")
+    fbt.add_argument("--rf-wht-pct", type=float, default=15.0,
+                     help="withholding tax on risk-free interest, percent (default: 15, Kenyan T-Bill final tax)")
     fbt.add_argument("--start", help="optional inclusive start session (YYYY-MM-DD)")
     fbt.add_argument("--end", help="optional inclusive end session (YYYY-MM-DD)")
     ua = commands.add_parser("universe-audit", help="audit exchange calendar, survivorship, split discontinuities, and catalog hygiene")
@@ -194,6 +196,8 @@ def get_parser():
     st.add_argument("--blend", default="dividend_yield:0.5,momentum_20d:-0.5", help="composite factor blend spec")
     st.add_argument("--risk-free-rate", type=float, default=0.0, help="constant annualized risk-free rate (if no --rf-schedule)")
     st.add_argument("--rf-schedule", type=Path, help="dated risk-free rate CSV/JSON (date,annual_rate)")
+    st.add_argument("--rf-wht-pct", type=float, default=15.0,
+                    help="withholding tax on risk-free interest, percent (default: 15, Kenyan T-Bill final tax)")
     st.add_argument("--out-md", type=Path, help="optional path to write publication-grade Markdown study report")
     st.add_argument("--out-json", type=Path, help="optional path to write full JSON study artifact")
     pr = commands.add_parser("prereg", help="evaluate a hash-pinned pre-registered holdout spec (confirmatory tests only)")
@@ -407,7 +411,7 @@ def run(args):
             max_sector_weight=args.max_sector_weight,
             include_dividends=not args.no_dividends, dividend_mode=args.dividend_mode,
             ex_lag_sessions=args.ex_lag_sessions, wht_pct=args.wht_pct,
-            risk_free_rate=args.risk_free_rate, rf_schedule=rf_sched,
+            risk_free_rate=args.risk_free_rate, rf_schedule=rf_sched, rf_wht_pct=args.rf_wht_pct,
             start=args.start, end=args.end,
         )
         return backtest_factor(load_universe(uni), cfg, catalog_dir=cat)
@@ -426,6 +430,7 @@ def run(args):
         report = run_empirical_study(
             uni, catalog_dir=cat, split_date=args.split_date, min_adv=args.min_adv,
             blend=args.blend, risk_free_rate=args.risk_free_rate, rf_schedule=rf_sched, rf_source=rf_src,
+            rf_wht_pct=args.rf_wht_pct,
         )
         if args.out_md:
             args.out_md.parent.mkdir(parents=True, exist_ok=True)
