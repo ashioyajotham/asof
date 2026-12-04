@@ -196,8 +196,11 @@ def _latest_eps(eps_records, as_of_time, session_day, *, max_age_days=MAX_EPS_AG
     return None
 
 
-def compute_factor_panel(universe, *, catalog_dir=None, min_adv=0.0):
-    """Compute strictly point-in-time cross-sectional factors keyed by session -> symbol -> factor dict."""
+def compute_factor_panel(universe, *, catalog_dir=None, min_adv=0.0, require_trade=False):
+    """Compute strictly point-in-time cross-sectional factors keyed by session -> symbol -> factor dict.
+
+    require_trade=True drops zero-volume (stale-price) signal days from the cross-section.
+    """
     div_idx = _index_dividends(catalog_dir)
     eps_idx = _index_eps(catalog_dir)
     panel = defaultdict(dict)
@@ -212,6 +215,8 @@ def compute_factor_panel(universe, *, catalog_dir=None, min_adv=0.0):
             adv_window = turnovers[max(0, i - 19):i + 1]
             adv20 = sum(adv_window) / len(adv_window) if adv_window else 0.0
             if min_adv > 0 and adv20 < min_adv:
+                continue
+            if require_trade and bar.volume <= 0:
                 continue
             row = {"liquidity_adv20": adv20}
             if i >= 20 and closes[i - 20] > 0:

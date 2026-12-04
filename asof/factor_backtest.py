@@ -25,7 +25,7 @@ ZERO = Decimal("0")
 ONE = Decimal("1")
 HUNDRED = Decimal("100")
 BPS = Decimal("10000")
-REBALANCE_SCHEDULES = ("daily", "weekly", "monthly")
+REBALANCE_SCHEDULES = ("daily", "weekly", "monthly", "quarterly")
 DIRECTIONS = ("top", "bottom")
 WEIGHTINGS = ("equal", "rank")
 DIVIDEND_MODES = ("strict", "scenario")
@@ -39,6 +39,7 @@ class FactorBacktestConfig:
     top_n: int = 5
     weighting: str = "equal"
     rebalance: str = "monthly"
+    rank_buffer: int = 0
     min_adv: float = 0.0
     cash: Decimal = Decimal("1000000")
     fee_bps: Decimal = Decimal("10")
@@ -73,6 +74,8 @@ class FactorBacktestConfig:
             raise ValueError("ex_lag_sessions must be non-negative")
         if self.top_n <= 0:
             raise ValueError("top_n must be positive")
+        if self.rank_buffer < 0:
+            raise ValueError("rank_buffer must be non-negative")
         if self.min_adv < 0 or not isfinite(self.min_adv):
             raise ValueError("min_adv must be non-negative and finite")
         if (self.cash <= 0 or not 0 < self.participation <= 1 or not 0 < self.max_weight <= 1
@@ -101,6 +104,8 @@ def _bucket(session, schedule):
     if schedule == "weekly":
         iso = day.isocalendar()
         return f"{iso.year}-W{iso.week:02d}"
+    if schedule == "quarterly":
+        return f"{day.year}-Q{(day.month - 1) // 3 + 1}"
     return f"{day.year}-{day.month:02d}"
 
 
@@ -629,6 +634,7 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
     bench_schedule = {}
     rebalance_log = []
     last_bucket = None
+    prev_selected = []
 
     for session in sessions[:-1]:
         bucket = _bucket(session, cfg.rebalance)
@@ -649,6 +655,11 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
         last_bucket = bucket
         scored.sort(key=lambda item: (-item[1] if reverse else item[1], item[0]))
         ranked_syms = [sym for sym, _ in scored]
+        if cfg.rank_buffer and prev_selected:
+            # Turnover buffer: keep existing holdings while they remain within top_n + rank_buffer.
+            keep_zone = set(ranked_syms[:cfg.top_n + cfg.rank_buffer])
+            kept = [s for s in prev_selected if s in keep_zone]
+            ranked_syms = kept + [s for s in ranked_syms if s not in kept]
         selected = _select_symbols(
             ranked_syms, cfg.top_n, cfg.max_weight,
             sectors=sectors, max_sector_weight=cfg.max_sector_weight,
@@ -658,6 +669,7 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
             sectors=sectors, max_sector_weight=cfg.max_sector_weight,
         )
         strat_schedule[session] = weights
+        prev_selected = selected
 
         eligible_all = sorted(cross.keys())
         bench_schedule[session] = _target_weights(eligible_all, "equal", ONE)
@@ -709,6 +721,7 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
         "top_n": cfg.top_n,
         "weighting": cfg.weighting,
         "rebalance": cfg.rebalance,
+        "rank_buffer": cfg.rank_buffer,
         "min_adv_kes": cfg.min_adv,
         "start_session": sessions[0],
         "end_session": sessions[-1],

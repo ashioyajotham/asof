@@ -160,7 +160,9 @@ def get_parser():
                      help="long highest factor scores (top) or lowest scores (bottom, e.g. reversal)")
     fbt.add_argument("--top-n", type=int, default=5, help="number of ranked listings held per rebalance")
     fbt.add_argument("--weighting", default="equal", choices=("equal", "rank"))
-    fbt.add_argument("--rebalance", default="monthly", choices=("daily", "weekly", "monthly"))
+    fbt.add_argument("--rebalance", default="monthly", choices=("daily", "weekly", "monthly", "quarterly"))
+    fbt.add_argument("--rank-buffer", type=int, default=0,
+                     help="keep existing holdings while ranked within top_n + rank_buffer (turnover control)")
     fbt.add_argument("--min-adv", type=float, default=0.0, help="minimum 20-day KES turnover filter")
     fbt.add_argument("--cash", type=number, default=Decimal("1000000"))
     fbt.add_argument("--fee-bps", type=number, default=Decimal("10"))
@@ -194,6 +196,12 @@ def get_parser():
     st.add_argument("--rf-schedule", type=Path, help="dated risk-free rate CSV/JSON (date,annual_rate)")
     st.add_argument("--out-md", type=Path, help="optional path to write publication-grade Markdown study report")
     st.add_argument("--out-json", type=Path, help="optional path to write full JSON study artifact")
+    pr = commands.add_parser("prereg", help="evaluate a hash-pinned pre-registered holdout spec (confirmatory tests only)")
+    pr.add_argument("--spec", type=Path, required=True, help="frozen pre-registration JSON spec")
+    pr.add_argument("--universe", type=Path, help="multi-ticker universe directory (default: configured paths.universe)")
+    pr.add_argument("--catalog", type=Path, help="optional local dividend/financials catalog directory")
+    pr.add_argument("--risk-free-rate", type=float, default=0.0, help="constant annualized risk-free rate (if no --rf-schedule)")
+    pr.add_argument("--rf-schedule", type=Path, help="dated risk-free rate CSV/JSON (date,annual_rate)")
     web = commands.add_parser("serve", help="start the local AsOf web workstation")
     web.add_argument("--host", default="127.0.0.1")
     web.add_argument("--port", type=int, default=8765)
@@ -392,7 +400,8 @@ def run(args):
         rf_sched = load_rf_schedule(args.rf_schedule) if args.rf_schedule else None
         cfg = FactorBacktestConfig(
             factor=args.factor, factor_blend=args.factor_blend, direction=args.direction,
-            top_n=args.top_n, weighting=args.weighting, rebalance=args.rebalance, min_adv=args.min_adv,
+            top_n=args.top_n, weighting=args.weighting, rebalance=args.rebalance, rank_buffer=args.rank_buffer,
+            min_adv=args.min_adv,
             cash=args.cash, fee_bps=args.fee_bps, slippage_bps=args.slippage_bps,
             participation=args.participation, max_weight=args.max_weight,
             max_sector_weight=args.max_sector_weight,
@@ -425,6 +434,14 @@ def run(args):
             args.out_json.parent.mkdir(parents=True, exist_ok=True)
             args.out_json.write_text(json.dumps(report, default=encode, sort_keys=True, indent=2) + "\n", encoding="utf-8")
         return report
+    if args.command == "prereg":
+        from .prereg import evaluate_preregistration
+        from .risk import load_rf_schedule
+        uni = _cfg_path(args.universe, cfg_vals, "paths.universe", required_flag="--universe")
+        cat = _cfg_path(args.catalog, cfg_vals, "paths.catalog")
+        rf_sched = load_rf_schedule(args.rf_schedule) if args.rf_schedule else None
+        return evaluate_preregistration(args.spec, uni, catalog_dir=cat,
+                                        risk_free_rate=args.risk_free_rate, rf_schedule=rf_sched)
     if args.command == "serve":
         from .dividends import CORPUS
         from .web import serve
