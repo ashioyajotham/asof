@@ -184,6 +184,16 @@ def get_parser():
     ua.add_argument("--catalog", type=Path, help="optional local dividend/financials catalog directory")
     ua.add_argument("--discontinuity-threshold", type=float, default=0.35,
                     help="flag single-session unadjusted moves >= threshold without a split record (default: 0.35)")
+    st = commands.add_parser("study", help="run a reproducible empirical factor study (HAC, BH-FDR, IS/OOS, cost sweep)")
+    st.add_argument("--universe", type=Path, help="multi-ticker universe directory (default: configured paths.universe)")
+    st.add_argument("--catalog", type=Path, help="optional local dividend/financials catalog directory")
+    st.add_argument("--split-date", default="2025-01-01", help="in-sample / out-of-sample split date (YYYY-MM-DD)")
+    st.add_argument("--min-adv", type=float, default=500000.0, help="primary 20D KES ADV filter (default: 500000)")
+    st.add_argument("--blend", default="dividend_yield:0.5,momentum_20d:-0.5", help="composite factor blend spec")
+    st.add_argument("--risk-free-rate", type=float, default=0.0, help="constant annualized risk-free rate (if no --rf-schedule)")
+    st.add_argument("--rf-schedule", type=Path, help="dated risk-free rate CSV/JSON (date,annual_rate)")
+    st.add_argument("--out-md", type=Path, help="optional path to write publication-grade Markdown study report")
+    st.add_argument("--out-json", type=Path, help="optional path to write full JSON study artifact")
     web = commands.add_parser("serve", help="start the local AsOf web workstation")
     web.add_argument("--host", default="127.0.0.1")
     web.add_argument("--port", type=int, default=8765)
@@ -397,6 +407,24 @@ def run(args):
         uni = _cfg_path(args.universe, cfg_vals, "paths.universe", required_flag="--universe")
         cat = _cfg_path(args.catalog, cfg_vals, "paths.catalog")
         return audit_universe(uni, catalog_dir=cat, discontinuity_threshold=args.discontinuity_threshold)
+    if args.command == "study":
+        from .risk import load_rf_schedule
+        from .study import render_study_markdown, run_empirical_study
+        uni = _cfg_path(args.universe, cfg_vals, "paths.universe", required_flag="--universe")
+        cat = _cfg_path(args.catalog, cfg_vals, "paths.catalog")
+        rf_sched = load_rf_schedule(args.rf_schedule) if args.rf_schedule else None
+        rf_src = str(args.rf_schedule) if args.rf_schedule else None
+        report = run_empirical_study(
+            uni, catalog_dir=cat, split_date=args.split_date, min_adv=args.min_adv,
+            blend=args.blend, risk_free_rate=args.risk_free_rate, rf_schedule=rf_sched, rf_source=rf_src,
+        )
+        if args.out_md:
+            args.out_md.parent.mkdir(parents=True, exist_ok=True)
+            args.out_md.write_text(render_study_markdown(report), encoding="utf-8")
+        if args.out_json:
+            args.out_json.parent.mkdir(parents=True, exist_ok=True)
+            args.out_json.write_text(json.dumps(report, default=encode, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+        return report
     if args.command == "serve":
         from .dividends import CORPUS
         from .web import serve
