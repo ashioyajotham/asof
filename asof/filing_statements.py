@@ -5,6 +5,13 @@ from decimal import Decimal, InvalidOperation
 PERIOD_INLINE = re.compile(
     r"\b(?:(?:financial\s+|fiscal\s+)?year\s+(?:ended|ending)\s+(?:\d{1,2}(?:st|nd|rd|th)?\s+)?"
     r"[A-Za-z]+\s+|FY\s*)(20\d{2})\b", re.I)
+INTERIM_Q3_RE = re.compile(r"\b(?:nine\s+months?\s+ended|9\s*months?\s+ended|third\s+quarter|Q3\s*20\d{2})\b", re.I)
+INTERIM_H1_RE = re.compile(r"\b(?:six\s+months?\s+ended|6\s*months?\s+ended|half[\s-]+year|H1\s*20\d{2})\b", re.I)
+INTERIM_Q1_RE = re.compile(r"\b(?:three\s+months?\s+ended|3\s*months?\s+ended|first\s+quarter|Q1\s*20\d{2})\b", re.I)
+ANNUAL_RE = re.compile(
+    r"\b(?:(?:financial\s+|fiscal\s+)?year\s+(?:ended|ending)|full[\s-]+year|twelve\s+months?\s+ended|FY\s*20\d{2})\b",
+    re.I,
+)
 HEADER_YEARS = re.compile(r"\b(?:FY\s*|\d{1,2}[./-]\d{1,2}[./-])?(20\d{2})\b", re.I)
 NUM_CELL = re.compile(r"^(?:\([\d,]+(?:\.\d+)?\)|-?[\d,]+(?:\.\d+)?%?|-)$")
 
@@ -110,9 +117,37 @@ def _norm_decimal(val):
     return format(val.normalize(), "f")
 
 
+def _detect_period_cadence(pages):
+    """Detect reporting cadence (annual 12m vs interim H1/Q3/Q1) from opening filing headers."""
+    head = "\n".join(text[:2500] for text in pages[:2])
+    if INTERIM_Q3_RE.search(head):
+        return "interim_q3", 9
+    if INTERIM_H1_RE.search(head):
+        return "interim_h1", 6
+    if INTERIM_Q1_RE.search(head):
+        return "interim_q1", 3
+    if ANNUAL_RE.search(head):
+        return "annual", 12
+    return "unknown", None
+
+
+def _detect_eps_basis(label):
+    low = label.lower()
+    has_basic = "basic" in low
+    has_diluted = "diluted" in low
+    if has_basic and has_diluted:
+        return "basic_and_diluted"
+    if has_diluted:
+        return "diluted"
+    if has_basic:
+        return "basic"
+    return "unknown"
+
+
 def extract_financials(pages):
     """Extract cited financial-statement metrics across all physical pages of a filing."""
     default_period = None
+    period_type, period_months = _detect_period_cadence(pages)
     if pages:
         m = PERIOD_INLINE.search(pages[0])
         if m:
@@ -171,8 +206,12 @@ def extract_financials(pages):
                     "unit": "KES/share" if is_per_share else "KES",
                     "scale": _norm_decimal(row_scale),
                     "period": current_period,
+                    "period_type": period_type,
+                    "period_months": period_months,
                     "citations": [{"page": page_num, "quote": stripped}],
                 }
+                if is_per_share:
+                    entry["eps_basis"] = _detect_eps_basis(stripped[:m.end()])
                 if len(nums) >= 2:
                     prior_raw = nums[1]
                     entry["prior_period"] = prior_period

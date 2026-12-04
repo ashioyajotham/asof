@@ -1,6 +1,11 @@
-"""Signed position values, drawdown, risk-adjusted returns, concentration, and liquidity metrics."""
+"""Signed position values, drawdown, risk-adjusted returns, concentration, liquidity, and HAC/FDR inference."""
 
-from math import isfinite, sqrt
+import csv
+import json
+from bisect import bisect_right
+from datetime import date
+from math import erfc, isfinite, sqrt
+from pathlib import Path
 
 
 def exposures(values, nav):
@@ -22,29 +27,135 @@ def _period_returns(nav_series):
     return [(b / a) - 1.0 for a, b in zip(values, values[1:])]
 
 
-def sharpe_ratio(nav_series, periods_per_year=252):
-    """Annualized Sharpe ratio (zero risk-free baseline) from a sequence of positive NAV marks."""
+def load_rf_schedule(path):
+    """Load dated annualized risk-free rates from CSV (date,annual_rate) or JSON."""
+    src = Path(path)
+    if not src.is_file():
+        raise ValueError(f"risk-free rate schedule not found: {src}")
+    rows = []
+    if src.suffix.lower() == ".json":
+        raw = json.loads(src.read_text(encoding="utf-8"))
+        for item in raw:
+            day = date.fromisoformat(str(item["date"]).strip()).isoformat()
+            rate = float(item["annual_rate"])
+            rows.append((day, rate))
+    else:
+        with src.open(encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream)
+            for item in reader:
+                day = date.fromisoformat(str(item["date"]).strip()).isoformat()
+                rate = float(item["annual_rate"])
+                rows.append((day, rate))
+    if not rows:
+        raise ValueError(f"empty risk-free rate schedule: {src}")
+    for _, rate in rows:
+        if not isfinite(rate) or not -0.2 < rate < 2.0:
+            raise ValueError(f"invalid annualized risk-free rate in schedule: {rate}")
+    rows.sort(key=lambda pair: pair[0])
+    return rows
+
+
+def period_rf_series(sessions, *, risk_free_rate=0.0, rf_schedule=None, periods_per_year=252):
+    """Compute per-session risk-free returns aligned with each return interval in a session list."""
+    if not sessions:
+        return []
+    if periods_per_year <= 0:
+        raise ValueError("periods_per_year must be positive")
+    if rf_schedule:
+        days = [d for d, _ in rf_schedule]
+        rates = [r for _, r in rf_schedule]
+        out = []
+        for sess in sessions:
+            idx = bisect_right(days, sess) - 1
+            ann = rates[idx] if idx >= 0 else float(risk_free_rate)
+            out.append((1.0 + ann) ** (1.0 / periods_per_year) - 1.0)
+        return out
+    ann = float(risk_free_rate)
+    if not isfinite(ann) or ann <= -1.0:
+        raise ValueError("risk_free_rate must be finite and greater than -1")
+    per = (1.0 + ann) ** (1.0 / periods_per_year) - 1.0 if ann != 0.0 else 0.0
+    return [per] * len(sessions)
+
+
+def _excess_returns(returns, periods_per_year, risk_free_rate, period_rf_rates):
+    if period_rf_rates is not None:
+        if len(period_rf_rates) != len(returns):
+            raise ValueError("period_rf_rates length must match return series length")
+        return [r - float(rf) for r, rf in zip(returns, period_rf_rates)]
+    ann = float(risk_free_rate)
+    if not isfinite(ann) or ann <= -1.0:
+        raise ValueError("risk_free_rate must be finite and greater than -1")
+    rf_per = (1.0 + ann) ** (1.0 / periods_per_year) - 1.0 if ann != 0.0 else 0.0
+    return [r - rf_per for r in returns]
+
+
+def sharpe_ratio(nav_series, periods_per_year=252, risk_free_rate=0.0, period_rf_rates=None):
+    """Annualized Sharpe ratio from positive NAV marks over a scalar or dated risk-free benchmark."""
     returns = _period_returns(nav_series)
     if returns is None:
         return None
-    mean = sum(returns) / len(returns)
-    variance = sum((r - mean) ** 2 for r in returns) / (len(returns) - 1)
+    excess = _excess_returns(returns, periods_per_year, risk_free_rate, period_rf_rates)
+    mean = sum(excess) / len(excess)
+    variance = sum((r - mean) ** 2 for r in excess) / (len(excess) - 1)
     if variance <= 0:
         return None
     return (mean / sqrt(variance)) * sqrt(periods_per_year)
 
 
-def sortino_ratio(nav_series, periods_per_year=252):
-    """Annualized Sortino ratio using downside deviation below zero."""
+def sortino_ratio(nav_series, periods_per_year=252, risk_free_rate=0.0, period_rf_rates=None):
+    """Annualized Sortino ratio using downside deviation below the risk-free hurdle."""
     returns = _period_returns(nav_series)
     if returns is None:
         return None
-    mean = sum(returns) / len(returns)
-    downside_sq = [min(0.0, r) ** 2 for r in returns]
-    downside_var = sum(downside_sq) / len(returns)
+    excess = _excess_returns(returns, periods_per_year, risk_free_rate, period_rf_rates)
+    mean = sum(excess) / len(excess)
+    downside_sq = [min(0.0, r) ** 2 for r in excess]
+    downside_var = sum(downside_sq) / len(excess)
     if downside_var <= 0:
         return None
     return (mean / sqrt(downside_var)) * sqrt(periods_per_year)
+
+
+def newey_west_tstat(series, max_lag=None):
+    """Bartlett-kernel Newey-West HAC mean, standard error, t-statistic, and two-sided p-value."""
+    vals = [float(x) for x in series if x is not None and isfinite(float(x))]
+    n = len(vals)
+    if n < 3:
+        return {"n": n, "mean": None, "hac_se": None, "t_stat": None, "p_value": None, "lags": 0}
+    mean = sum(vals) / n
+    centered = [v - mean for v in vals]
+    lags = int(4 * ((n / 100.0) ** (2.0 / 9.0))) if max_lag is None else int(max_lag)
+    lags = max(0, min(lags, n - 2))
+    gamma0 = sum(c * c for c in centered) / n
+    long_run = gamma0
+    for k in range(1, lags + 1):
+        weight = 1.0 - (k / (lags + 1.0))
+        gamma_k = sum(centered[t] * centered[t - k] for t in range(k, n)) / n
+        long_run += 2.0 * weight * gamma_k
+    if long_run <= 0:
+        long_run = gamma0
+    if long_run <= 0:
+        return {"n": n, "mean": mean, "hac_se": None, "t_stat": None, "p_value": None, "lags": lags}
+    hac_se = sqrt(long_run / n)
+    t_stat = mean / hac_se
+    p_val = erfc(abs(t_stat) / sqrt(2.0))
+    return {"n": n, "mean": mean, "hac_se": hac_se, "t_stat": t_stat, "p_value": p_val, "lags": lags}
+
+
+def benjamini_hochberg_fdr(p_values):
+    """Compute Benjamini-Hochberg FDR-adjusted q-values for a mapping of {hypothesis_id: p_value}."""
+    valid = [(k, float(p)) for k, p in p_values.items() if p is not None and isfinite(float(p))]
+    m = len(valid)
+    out = {k: None for k in p_values}
+    if m == 0:
+        return out
+    valid.sort(key=lambda item: item[1])
+    raw_q = [min(1.0, p * m / (idx + 1)) for idx, (_, p) in enumerate(valid)]
+    for i in range(m - 2, -1, -1):
+        raw_q[i] = min(raw_q[i], raw_q[i + 1])
+    for (key, _), q in zip(valid, raw_q):
+        out[key] = q
+    return out
 
 
 def concentration_metrics(weights):

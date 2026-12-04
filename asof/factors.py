@@ -8,10 +8,11 @@ import json
 
 from .data import load_dataset
 from .dividends import NAIROBI, load_corpus
-from .financials import load_financials
+from .financials import infer_period_meta, load_financials
 from .risk import days_to_exit
 
 FACTOR_NAMES = ("momentum_20d", "momentum_60d", "liquidity_adv20", "dividend_yield", "earnings_yield")
+MAX_EPS_AGE_DAYS = 450
 
 
 def load_universe(root):
@@ -110,8 +111,17 @@ def _trailing_dividend_per_share(events_list, as_of_time, session_day):
     return total if found else None
 
 
+def _period_year(period):
+    text = str(period or "")
+    for idx in range(len(text) - 3):
+        chunk = text[idx:idx + 4]
+        if chunk.isdigit() and chunk.startswith("20"):
+            return int(chunk)
+    return None
+
+
 def _index_eps(catalog_dir):
-    """Index point-in-time EPS disclosures by symbol in Nairobi disclosure-clock order."""
+    """Index point-in-time EPS disclosures with normalized reporting cadence (annual/H1/Q3/Q1) and basis."""
     if not catalog_dir:
         return {}
     root = Path(catalog_dir)
@@ -125,20 +135,65 @@ def _index_eps(catalog_dir):
             continue
         nday = date.fromisoformat(rec["notice_date"])
         available = datetime.combine(nday + timedelta(days=1), time.min, NAIROBI)
-        by_sym[rec["symbol"].upper()].append((available, float(eps_item["value"])))
-    indexed = {}
-    for sym, items in by_sym.items():
-        items.sort(key=lambda pair: pair[0])
-        indexed[sym] = ([p[0] for p in items], [p[1] for p in items])
-    return indexed
+        ptype, pmonths = infer_period_meta(rec.get("period"), eps_item)
+        if ptype == "unknown" and rec.get("period_type"):
+            ptype, pmonths = infer_period_meta(rec.get("period"), rec)
+        year = _period_year(rec.get("period") or eps_item.get("period"))
+        basis = eps_item.get("eps_basis") or "unknown"
+        prior_val = float(eps_item["prior_value"]) if eps_item.get("prior_value") is not None else None
+        by_sym[rec["symbol"].upper()].append({
+            "available": available,
+            "notice_day": nday,
+            "year": year,
+            "period_type": ptype,
+            "period_months": pmonths,
+            "eps_basis": basis,
+            "value": float(eps_item["value"]),
+            "prior_value": prior_val,
+        })
+    for items in by_sym.values():
+        items.sort(key=lambda item: (item["available"], item["notice_day"]))
+    return dict(by_sym)
 
 
-def _latest_eps(eps_entry, as_of_time):
-    if not eps_entry:
+def _latest_eps(eps_records, as_of_time, session_day, *, max_age_days=MAX_EPS_AGE_DAYS):
+    """Return comparable 12-month annualized or verified TTM EPS strictly visible as of close_time.
+
+    Never mixes raw 6-month interim H1, 9-month Q3, 3-month Q1, or unknown-cadence EPS with 12-month annual EPS.
+    """
+    if not eps_records:
         return None
-    times, values = eps_entry
-    idx = bisect_right(times, as_of_time) - 1
-    return values[idx] if idx >= 0 else None
+    annual_by_year = {}
+    h1_by_year = {}
+    latest_annual = None
+    latest_h1 = None
+    for rec in eps_records:
+        if rec["available"] > as_of_time:
+            break
+        if rec["period_months"] == 12:
+            if rec["year"] is not None:
+                annual_by_year[rec["year"]] = rec
+            latest_annual = rec
+        elif rec["period_months"] == 6 and rec["year"] is not None:
+            h1_by_year[rec["year"]] = rec
+            latest_h1 = rec
+
+    # Priority 1: Verified TTM = FY(Y-1) + H1(Y) - H1(Y-1) when an H1 newer than latest annual is visible.
+    if latest_h1 is not None and (latest_annual is None or latest_h1["available"] > latest_annual["available"]):
+        y = latest_h1["year"]
+        fy_prev = annual_by_year.get(y - 1)
+        h1_prev_val = latest_h1["prior_value"]
+        if h1_prev_val is None and (y - 1) in h1_by_year:
+            h1_prev_val = h1_by_year[y - 1]["value"]
+        if fy_prev is not None and h1_prev_val is not None:
+            if (session_day - latest_h1["notice_day"]).days <= max_age_days:
+                return fy_prev["value"] + latest_h1["value"] - h1_prev_val
+
+    # Priority 2: Latest annual (12-month) EPS within staleness window.
+    if latest_annual is not None:
+        if (session_day - latest_annual["notice_day"]).days <= max_age_days:
+            return latest_annual["value"]
+    return None
 
 
 def compute_factor_panel(universe, *, catalog_dir=None, min_adv=0.0):
@@ -164,10 +219,11 @@ def compute_factor_panel(universe, *, catalog_dir=None, min_adv=0.0):
             if i >= 60 and closes[i - 60] > 0:
                 row["momentum_60d"] = (closes[i] / closes[i - 60]) - 1.0
             if closes[i] > 0:
-                dps = _trailing_dividend_per_share(div_idx.get(sym), bar.close_time, date.fromisoformat(bar.session))
+                sess_day = date.fromisoformat(bar.session)
+                dps = _trailing_dividend_per_share(div_idx.get(sym), bar.close_time, sess_day)
                 if dps is not None:
                     row["dividend_yield"] = dps / closes[i]
-                eps = _latest_eps(eps_idx.get(sym), bar.close_time)
+                eps = _latest_eps(eps_idx.get(sym), bar.close_time, sess_day)
                 if eps is not None:
                     row["earnings_yield"] = eps / closes[i]
             panel[bar.session][sym] = row
@@ -327,7 +383,7 @@ def universe_snapshot(universe, *, catalog_dir=None, stale_days=5, position_kes=
         last_day = date.fromisoformat(last.session)
         stale = (latest_overall - last_day).days > stale_days or float(last.volume) <= 0
         dps = _trailing_dividend_per_share(div_idx.get(sym), last.close_time, last_day)
-        eps = _latest_eps(eps_idx.get(sym), last.close_time)
+        eps = _latest_eps(eps_idx.get(sym), last.close_time, last_day)
         rows.append({
             "symbol": sym,
             "instrument": ds.meta["instrument"],
