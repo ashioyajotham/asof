@@ -1,20 +1,22 @@
-"""Point-in-time cross-sectional factor portfolio backtester (zero look-ahead, total-return, broker-free)."""
+"""Point-in-time cross-sectional factor portfolio backtester (zero look-ahead, chronological revisions, broker-free)."""
 
+from bisect import bisect_left
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from math import isfinite
 from pathlib import Path
 
 from .data import number
-from .dividends import NAIROBI, load_corpus
+from .dividends import load_corpus
 from .factors import FACTOR_NAMES, compute_composite_scores, compute_factor_panel, parse_factor_blend
 from .risk import (
     benchmark_attribution,
     concentration_metrics,
     days_to_exit,
     drawdown,
+    period_rf_series,
     sharpe_ratio,
     sortino_ratio,
 )
@@ -26,6 +28,7 @@ BPS = Decimal("10000")
 REBALANCE_SCHEDULES = ("daily", "weekly", "monthly")
 DIRECTIONS = ("top", "bottom")
 WEIGHTINGS = ("equal", "rank")
+DIVIDEND_MODES = ("strict", "scenario")
 
 
 @dataclass(frozen=True)
@@ -44,7 +47,12 @@ class FactorBacktestConfig:
     max_weight: Decimal = Decimal("0.35")
     max_sector_weight: Decimal | None = None
     include_dividends: bool = True
+    dividend_mode: str = "strict"
+    ex_lag_sessions: int = 1
     wht_pct: Decimal = Decimal("5")
+    risk_free_rate: float = 0.0
+    rf_schedule: tuple | list | None = None
+    periods_per_year: int = 252
     start: str | None = None
     end: str | None = None
 
@@ -59,6 +67,10 @@ class FactorBacktestConfig:
             raise ValueError(f"weighting must be one of {', '.join(WEIGHTINGS)}")
         if self.rebalance not in REBALANCE_SCHEDULES:
             raise ValueError(f"rebalance must be one of {', '.join(REBALANCE_SCHEDULES)}")
+        if self.dividend_mode not in DIVIDEND_MODES:
+            raise ValueError(f"dividend_mode must be one of {', '.join(DIVIDEND_MODES)}")
+        if self.ex_lag_sessions < 0:
+            raise ValueError("ex_lag_sessions must be non-negative")
         if self.top_n <= 0:
             raise ValueError("top_n must be positive")
         if self.min_adv < 0 or not isfinite(self.min_adv):
@@ -70,6 +82,10 @@ class FactorBacktestConfig:
             raise ValueError("max_sector_weight must be in (0, 1]")
         if not 0 <= self.wht_pct < HUNDRED:
             raise ValueError("wht_pct must be in [0, 100)")
+        if not isfinite(self.risk_free_rate) or self.risk_free_rate <= -1.0:
+            raise ValueError("risk_free_rate must be finite and greater than -1")
+        if self.periods_per_year <= 0:
+            raise ValueError("periods_per_year must be positive")
         if self.start:
             date.fromisoformat(self.start)
         if self.end:
@@ -108,7 +124,6 @@ def _select_symbols(ranked_symbols, top_n, max_weight, *, sectors=None, max_sect
             sec_counts[sec] = count + 1
         else:
             deferred.append(sym)
-    # If universe lacks enough non-capped sectors to fill top_n, backfill safely (weights still hard-capped).
     for sym in deferred:
         if len(selected) >= top_n:
             break
@@ -131,14 +146,12 @@ def _target_weights(ranked_symbols, weighting, max_weight, *, sectors=None, max_
 
     for _ in range(n * 3 + 4):
         changed = False
-        # 1. Enforce per-symbol cap.
         for sym in list(weights):
             if weights[sym] > max_weight:
                 weights[sym] = max_weight
                 locked.add(sym)
                 changed = True
 
-        # 2. Enforce per-sector cap.
         if max_sector_weight is not None and sectors:
             by_sec = defaultdict(list)
             for sym in weights:
@@ -152,7 +165,6 @@ def _target_weights(ranked_symbols, weighting, max_weight, *, sectors=None, max_
                         locked.add(s)
                     changed = True
 
-        # 3. Redistribute leftover capital to unlocked symbols whose sector still has headroom.
         left = ONE - sum(weights.values(), ZERO)
         if left <= Decimal("1e-12"):
             break
@@ -182,16 +194,15 @@ def _target_weights(ranked_symbols, weighting, max_weight, *, sectors=None, max_
     return {s: w for s, w in weights.items() if w > ZERO}
 
 
-def _load_catalog_dividend_events(catalog_dir):
-    """Extract point-in-time approved/paid dividend payment schedules from a local dividend catalog."""
+def _load_catalog_dividend_revisions(catalog_dir):
+    """Load immutable chronological dividend disclosure revisions (NEVER pre-flattened)."""
     if not catalog_dir:
-        return {}
+        return []
     root = Path(catalog_dir)
     if not all((root / f"{name}.json").exists() for name in ("notices", "membership", "reference")):
-        return {}
+        return []
     docs, groups, labels, _ = load_corpus(root, reviewed=True)
-    state = {}
-    first_approved = {}
+    revisions = []
     for doc in sorted(docs, key=lambda d: (d["notice_date"], d["id"])):
         key = doc["id"]
         event = groups[key]["event"]
@@ -199,46 +210,19 @@ def _load_catalog_dividend_events(catalog_dir):
             continue
         nday = date.fromisoformat(doc["notice_date"])
         avail_day = (nday + timedelta(days=1)).isoformat()
-        cur = state.setdefault(event, {"symbol": doc["symbol"].upper(), "fields": {}, "notice_date": doc["notice_date"]})
-        cur["notice_date"] = doc["notice_date"]
-        cur["fields"].update(labels[key])
-        st = (cur["fields"].get("status") or {}).get("value")
-        amt = (cur["fields"].get("amount") or {}).get("value")
-        if st in {"approved", "paid"} and amt and event not in first_approved:
-            first_approved[event] = (avail_day, doc["notice_date"])
+        revisions.append((avail_day, doc["notice_date"], key, event, doc["symbol"].upper(), dict(labels[key])))
+    revisions.sort(key=lambda r: (r[0], r[1], r[2]))
+    return revisions
 
-    by_sym = defaultdict(list)
-    for event, info in sorted(state.items()):
-        if event not in first_approved:
-            continue
-        f = info["fields"]
-        if (f.get("status") or {}).get("value") == "cancelled":
-            continue
-        raw_amt = (f.get("amount") or {}).get("value")
-        if not raw_amt:
-            continue
-        amount = number(raw_amt)
-        if amount <= 0:
-            continue
-        avail_day, appr_notice = first_approved[event]
-        rec_date = (f.get("record_date") or {}).get("value")
-        pay_raw = (f.get("payment_date") or {}).get("value")
-        if rec_date:
-            elig_date = rec_date
-        elif pay_raw:
-            elig_date = min(appr_notice, pay_raw)
-        else:
-            elig_date = appr_notice
-        pay_date = max(pay_raw, avail_day) if pay_raw else avail_day
-        by_sym[info["symbol"]].append({
-            "event": event,
-            "symbol": info["symbol"],
-            "available_day": avail_day,
-            "elig_date": elig_date,
-            "pay_date": pay_date,
-            "amount": amount,
-        })
-    return by_sym
+
+def _lagged_ex_date(sessions, record_date, ex_lag_sessions):
+    """Map a book-closure/record date to the ex-dividend trading session using declared settlement lag."""
+    if ex_lag_sessions <= 0:
+        return record_date
+    pos = bisect_left(sessions, record_date)
+    if pos - ex_lag_sessions >= 0:
+        return sessions[pos - ex_lag_sessions]
+    return (date.fromisoformat(record_date) - timedelta(days=ex_lag_sessions)).isoformat()
 
 
 def _eligible_units_before(held_history, cutoff_day):
@@ -251,8 +235,8 @@ def _eligible_units_before(held_history, cutoff_day):
     return eligible
 
 
-def _yearly_breakdown(ledger, bench_ledger, div_by_session, initial_cash):
-    """Compute calendar-year return, drawdown, Sharpe, benchmark attribution, and net dividends."""
+def _yearly_breakdown(ledger, bench_ledger, div_by_session, initial_cash, cfg):
+    """Compute calendar-year return, drawdown, risk-adjusted Sharpe, attribution, and net dividends."""
     by_year = defaultdict(list)
     for row, brow in zip(ledger, bench_ledger):
         by_year[row["session"][:4]].append((row, brow))
@@ -261,8 +245,12 @@ def _yearly_breakdown(ledger, bench_ledger, div_by_session, initial_cash):
     prev_bnav = initial_cash
     for year in sorted(by_year):
         pairs = by_year[year]
+        yr_sessions = [r["session"] for r, _ in pairs]
         s_navs = [prev_nav, *(r["nav"] for r, _ in pairs)]
-        b_navs = [prev_bnav, *(b["nav"] for _, b in pairs)]
+        yr_rf = period_rf_series(
+            yr_sessions, risk_free_rate=cfg.risk_free_rate,
+            rf_schedule=cfg.rf_schedule, periods_per_year=cfg.periods_per_year,
+        )
         peak = prev_nav
         max_dd = ZERO
         for r, _ in pairs:
@@ -283,7 +271,7 @@ def _yearly_breakdown(ledger, bench_ledger, div_by_session, initial_cash):
             "benchmark_return": b_ret,
             "active_return": s_ret - b_ret,
             "max_drawdown": max_dd,
-            "sharpe_ratio": sharpe_ratio(s_navs),
+            "sharpe_ratio": sharpe_ratio(s_navs, periods_per_year=cfg.periods_per_year, period_rf_rates=yr_rf),
             "dividends_net": div_net,
         })
         prev_nav = end_nav
@@ -291,8 +279,8 @@ def _yearly_breakdown(ledger, bench_ledger, div_by_session, initial_cash):
     return out
 
 
-def _simulate_weights(universe, sessions, bars_by_session, target_schedule, cfg, *, catalog_divs=None):
-    """Simulate cash-first next-session execution with multi-day order carry-over and PIT cash dividends."""
+def _simulate_weights(universe, sessions, bars_by_session, target_schedule, cfg, *, catalog_revisions=()):
+    """Simulate cash-first next-session execution with multi-day carry-over and chronological PIT dividends."""
     lots = {sym: number(ds.meta["lot_size"]) for sym, ds in universe.items()}
     sectors = {sym: ds.meta.get("sector") or "Unclassified" for sym, ds in universe.items()}
     cash = cfg.cash
@@ -302,8 +290,18 @@ def _simulate_weights(universe, sessions, bars_by_session, target_schedule, cfg,
     held_history = {sym: [] for sym in universe}
     pending_targets = None
     pending_orders = {}
-    paid_divs = set()
     applied_splits = set()
+
+    # Chronological PIT dividend state: revisions enter ONLY when available_day <= session.
+    rev_idx = 0
+    event_state = {}
+    paid_net = defaultdict(lambda: ZERO)
+    paid_wht = defaultdict(lambda: ZERO)
+    unverified_events = {}
+    has_any_div_source = bool(catalog_revisions) or any(
+        "dividend" in doc for ds in universe.values() for doc in ds.documents
+    )
+
     peak = cfg.cash
     worst_dd = ZERO
     total_fees = ZERO
@@ -346,34 +344,121 @@ def _simulate_weights(universe, sessions, bars_by_session, target_schedule, cfg,
                         psign = ONE if po >= 0 else -ONE
                         pending_orders[sym] = psign * ((abs(po) * num) // (den * lot)) * lot
 
-        # 1. Accrue and settle point-in-time cash dividends (strictly zero look-ahead).
+        # 1. Replay immutable dividend revisions strictly visible as of today's session (ZERO look-ahead).
         receivable = ZERO
-        if cfg.include_dividends and catalog_divs:
-            for sym, evs in catalog_divs.items():
-                for ev in evs:
-                    if ev["available_day"] > session or ev["event"] in paid_divs:
+        if cfg.include_dividends:
+            while rev_idx < len(catalog_revisions) and catalog_revisions[rev_idx][0] <= session:
+                avail_day, notice_date, _doc_id, ev_key, sym, fields = catalog_revisions[rev_idx]
+                rev_idx += 1
+                if sym not in universe:
+                    continue
+                st = event_state.setdefault(ev_key, {
+                    "symbol": sym,
+                    "fields": {},
+                    "first_avail_day": avail_day,
+                    "last_avail_day": avail_day,
+                    "last_notice_date": notice_date,
+                    "first_approved_avail": None,
+                })
+                st["last_avail_day"] = avail_day
+                st["last_notice_date"] = notice_date
+                st["fields"].update(fields)
+                cur_status = (st["fields"].get("status") or {}).get("value")
+                cur_amt = (st["fields"].get("amount") or {}).get("value")
+                if cur_status in {"approved", "paid"} and cur_amt and st["first_approved_avail"] is None:
+                    st["first_approved_avail"] = avail_day
+
+            # Also ingest dataset-level document dividends strictly visible at today's bar close.
+            for sym, bar in today_bars.items():
+                for doc in universe[sym].documents:
+                    if "dividend" not in doc or doc["available_at"] > bar.close_time:
                         continue
-                    elig = _eligible_units_before(held_history[sym], ev["elig_date"])
-                    if elig <= 0:
-                        if ev["pay_date"] <= session:
-                            paid_divs.add(ev["event"])
-                        continue
-                    gross = elig * ev["amount"]
-                    wht = gross * wht_frac
-                    net = gross - wht
-                    if ev["pay_date"] <= session:
-                        cash += net
-                        total_dividends_net += net
-                        total_wht_paid += wht
-                        div_by_session[session] += net
-                        paid_divs.add(ev["event"])
+                    act = doc["dividend"]
+                    ev_key = f"doc:{sym}:{act['id']}"
+                    avail_d = doc["available_at"].date().isoformat()
+                    st = event_state.setdefault(ev_key, {
+                        "symbol": sym,
+                        "fields": {},
+                        "first_avail_day": avail_d,
+                        "last_avail_day": avail_d,
+                        "last_notice_date": avail_d,
+                        "first_approved_avail": None,
+                    })
+                    st["last_avail_day"] = avail_d
+                    st["fields"] = {
+                        "status": {"value": act["status"]},
+                        "amount": {"value": str(act["amount"])},
+                        "ex_date": {"value": act["ex_date"]},
+                        "payment_date": {"value": act["pay_date"]},
+                    }
+                    if act["status"] in {"approved", "paid"} and st["first_approved_avail"] is None:
+                        st["first_approved_avail"] = avail_d
+
+            for ev_key, st in sorted(event_state.items()):
+                sym = st["symbol"]
+                f = st["fields"]
+                status = (f.get("status") or {}).get("value")
+                raw_amt = (f.get("amount") or {}).get("value")
+                amount = number(raw_amt) if raw_amt else ZERO
+                ex_raw = (f.get("ex_date") or {}).get("value")
+                rec_raw = (f.get("record_date") or {}).get("value")
+                pay_raw = (f.get("payment_date") or {}).get("value")
+
+                if ex_raw:
+                    elig_cutoff = ex_raw
+                    entitlement_basis = "verified_ex_date"
+                    unverified_events.pop(ev_key, None)
+                elif rec_raw:
+                    elig_cutoff = _lagged_ex_date(sessions, rec_raw, cfg.ex_lag_sessions)
+                    entitlement_basis = f"record_date_minus_{cfg.ex_lag_sessions}s"
+                    unverified_events.pop(ev_key, None)
+                elif cfg.dividend_mode == "scenario":
+                    elig_cutoff = min(st["last_notice_date"], pay_raw) if pay_raw else st["last_notice_date"]
+                    entitlement_basis = "scenario_notice_fallback"
+                else:
+                    if status in {"approved", "paid"} and amount > 0:
+                        unverified_events[ev_key] = {
+                            "event": ev_key,
+                            "symbol": sym,
+                            "status": status,
+                            "amount": format(amount, "f"),
+                            "reason": "missing_verified_ex_or_record_date",
+                        }
+                    continue
+
+                elig = _eligible_units_before(held_history[sym], elig_cutoff)
+                is_payable = status in {"approved", "paid"} and amount > 0 and elig > 0
+                due_gross = (elig * amount) if is_payable else ZERO
+                due_wht = due_gross * wht_frac
+                due_net = due_gross - due_wht
+
+                anchor_avail = st["first_approved_avail"] or st["last_avail_day"]
+                pay_date = max(pay_raw, anchor_avail) if pay_raw else st["last_avail_day"]
+
+                delta_net = due_net - paid_net[ev_key]
+                delta_wht = due_wht - paid_wht[ev_key]
+                if pay_date <= session:
+                    if delta_net != ZERO:
+                        cash += delta_net
+                        total_dividends_net += delta_net
+                        total_wht_paid += delta_wht
+                        div_by_session[session] += delta_net
+                        paid_net[ev_key] = due_net
+                        paid_wht[ev_key] = due_wht
                         dividend_events.append({
-                            "session": session, "event": ev["event"], "symbol": sym,
-                            "eligible_units": elig, "amount_per_share": ev["amount"],
-                            "gross": gross, "wht": wht, "net": net,
+                            "session": session,
+                            "event": ev_key,
+                            "symbol": sym,
+                            "eligible_units": elig,
+                            "amount_per_share": amount,
+                            "gross": delta_net + delta_wht,
+                            "wht": delta_wht,
+                            "net": delta_net,
+                            "entitlement_basis": entitlement_basis,
+                            "elig_cutoff": elig_cutoff,
                         })
-                    else:
-                        receivable += net
+                elif delta_net > ZERO:
+                    receivable += delta_net
 
         # 2. Convert newly queued rebalance targets into concrete lot deltas once, then carry unfilled slices.
         if pending_targets is not None:
@@ -506,6 +591,8 @@ def _simulate_weights(universe, sessions, bars_by_session, target_schedule, cfg,
         "total_dividends_net": total_dividends_net,
         "total_wht_paid": total_wht_paid,
         "dividend_events": dividend_events,
+        "unverified_dividend_events": list(unverified_events.values()),
+        "has_div_source": has_any_div_source,
         "div_by_session": div_by_session,
         "turnover": turnover,
         "trades": trades,
@@ -521,7 +608,7 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
     cfg = cfg or FactorBacktestConfig()
     panel, _ = compute_factor_panel(universe, catalog_dir=catalog_dir, min_adv=cfg.min_adv)
     sectors = {sym: ds.meta.get("sector") or "Unclassified" for sym, ds in universe.items()}
-    catalog_divs = _load_catalog_dividend_events(catalog_dir) if cfg.include_dividends else {}
+    catalog_revisions = _load_catalog_dividend_revisions(catalog_dir) if cfg.include_dividends else []
 
     bars_by_session = {}
     for sym, ds in universe.items():
@@ -587,22 +674,34 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
             f"(min_adv={cfg.min_adv}, sessions={len(sessions)})"
         )
 
-    strat = _simulate_weights(universe, sessions, bars_by_session, strat_schedule, cfg, catalog_divs=catalog_divs)
-    bench = _simulate_weights(universe, sessions, bars_by_session, bench_schedule, cfg, catalog_divs=catalog_divs)
+    strat = _simulate_weights(universe, sessions, bars_by_session, strat_schedule, cfg, catalog_revisions=catalog_revisions)
+    bench = _simulate_weights(universe, sessions, bars_by_session, bench_schedule, cfg, catalog_revisions=catalog_revisions)
 
     strat_navs = [cfg.cash, *(r["nav"] for r in strat["ledger"])]
     bench_navs = [cfg.cash, *(r["nav"] for r in bench["ledger"])]
+    rf_rates = period_rf_series(
+        sessions, risk_free_rate=cfg.risk_free_rate,
+        rf_schedule=cfg.rf_schedule, periods_per_year=cfg.periods_per_year,
+    )
 
     net_return = strat["final_nav"] / cfg.cash - ONE
     start_day = date.fromisoformat(sessions[0])
     end_day = date.fromisoformat(sessions[-1])
     years = (end_day - start_day).days / 365.25
     cagr = (float(strat["final_nav"] / cfg.cash) ** (1.0 / years) - 1.0) if years >= 0.25 and strat["final_nav"] > 0 else None
-    has_divs = bool(cfg.include_dividends and catalog_divs)
+
+    if not cfg.include_dividends or not strat["has_div_source"]:
+        return_basis = "price_return_net_of_costs"
+    elif cfg.dividend_mode == "scenario":
+        return_basis = "total_return_scenario_entitlements"
+    else:
+        return_basis = "total_return_strict_net_of_costs_and_wht"
 
     return {
         "mode": "factor_backtest",
-        "return_basis": "total_return_net_of_costs_and_wht" if has_divs else "price_return_net_of_costs",
+        "return_basis": return_basis,
+        "dividend_mode": cfg.dividend_mode,
+        "ex_lag_sessions": cfg.ex_lag_sessions,
         "price_basis": "raw_close_or_vwap",
         "factor": active_factor,
         "factor_blend": cfg.factor_blend,
@@ -624,25 +723,37 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
             "max_weight": cfg.max_weight,
             "max_sector_weight": cfg.max_sector_weight,
             "include_dividends": cfg.include_dividends,
+            "dividend_mode": cfg.dividend_mode,
+            "ex_lag_sessions": cfg.ex_lag_sessions,
             "wht_pct": cfg.wht_pct,
+        },
+        "risk_conventions": {
+            "risk_free_rate_annual": float(cfg.risk_free_rate),
+            "rf_schedule_used": bool(cfg.rf_schedule),
+            "periods_per_year": cfg.periods_per_year,
+            "excess_return_basis": "dated_rf_schedule" if cfg.rf_schedule else (
+                "constant_annual_rf" if cfg.risk_free_rate != 0 else "zero_rf_reference"
+            ),
         },
         "initial_nav": cfg.cash,
         "final_nav": strat["final_nav"],
         "net_return": net_return,
         "cagr": cagr,
         "max_drawdown": strat["max_drawdown"],
-        "sharpe_ratio": sharpe_ratio(strat_navs),
-        "sortino_ratio": sortino_ratio(strat_navs),
+        "sharpe_ratio": sharpe_ratio(strat_navs, periods_per_year=cfg.periods_per_year, period_rf_rates=rf_rates),
+        "sortino_ratio": sortino_ratio(strat_navs, periods_per_year=cfg.periods_per_year, period_rf_rates=rf_rates),
         "turnover_over_initial_nav": strat["turnover"] / cfg.cash,
         "total_fees": strat["total_fees"],
         "total_dividends_net": strat["total_dividends_net"],
         "total_wht_paid": strat["total_wht_paid"],
         "dividend_events_count": len(strat["dividend_events"]),
         "dividend_events": strat["dividend_events"],
+        "unverified_dividend_events_count": len(strat["unverified_dividend_events"]),
+        "unverified_dividend_events": strat["unverified_dividend_events"],
         "concentration": concentration_metrics(strat["final_weights"]),
         "sector_exposure": strat["sector_exposure"],
-        "benchmark_attribution": benchmark_attribution(strat_navs, bench_navs),
-        "yearly": _yearly_breakdown(strat["ledger"], bench["ledger"], strat["div_by_session"], cfg.cash),
+        "benchmark_attribution": benchmark_attribution(strat_navs, bench_navs, periods_per_year=cfg.periods_per_year),
+        "yearly": _yearly_breakdown(strat["ledger"], bench["ledger"], strat["div_by_session"], cfg.cash, cfg),
         "final_holdings": strat["holdings"],
         "rebalances": rebalance_log,
         "ledger": [

@@ -1,6 +1,7 @@
 """Point-in-time persisted financial-statement catalog and --as-of queries."""
 import hashlib
 import json
+import re
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 
@@ -11,6 +12,29 @@ FINANCIAL_METRICS = (
     "revenue", "profit_before_tax", "profit_after_tax", "eps",
     "total_assets", "total_equity", "loans_and_advances", "customer_deposits",
 )
+PERIOD_TYPES = ("annual", "interim_h1", "interim_q1", "interim_q3", "unknown")
+
+
+def infer_period_meta(period, item=None):
+    """Normalize period_type and period_months with backward-compatible inference for 4-digit FY strings."""
+    if isinstance(item, dict) and item.get("period_type") in PERIOD_TYPES:
+        ptype = item["period_type"]
+        pmonths = item.get("period_months")
+        if pmonths is None:
+            pmonths = {"annual": 12, "interim_h1": 6, "interim_q3": 9, "interim_q1": 3}.get(ptype)
+        return ptype, pmonths
+    text = str(period or "").strip().lower()
+    if not text or text == "unknown":
+        return "unknown", None
+    if any(tok in text for tok in ("q3", "9m")):
+        return "interim_q3", 9
+    if any(tok in text for tok in ("h1", "6m", "interim", "half")):
+        return "interim_h1", 6
+    if any(tok in text for tok in ("q1", "3m")):
+        return "interim_q1", 3
+    if re.fullmatch(r"(?:fy)?20\d{2}", text):
+        return "annual", 12
+    return "unknown", None
 
 
 def _catalog_digest(path):
@@ -69,18 +93,29 @@ def promote_financials(report, notice_date, catalog_dir, *, ingested_at=None):
 
     promoted = []
     for period, metric_map in sorted(by_period.items()):
+        first_item = next(iter(metric_map.values()))
+        ptype, pmonths = infer_period_meta(period, first_item)
+        normalized_metrics = {}
+        for mname, mitem in metric_map.items():
+            mt, mm = infer_period_meta(period, mitem)
+            normalized_metrics[mname] = {**mitem, "period_type": mt, "period_months": mm}
         rec_id = f"{symbol}-{day}-{period}"
         by_id[rec_id] = {
             "id": rec_id,
             "symbol": symbol,
             "period": period,
+            "period_type": ptype,
+            "period_months": pmonths,
             "notice_date": day,
             "ingested_at": captured,
             "source": source,
             "pdf_sha256": pdf_sha,
-            "metrics": metric_map,
+            "metrics": normalized_metrics,
         }
-        promoted.append({"id": rec_id, "period": period, "metrics": sorted(metric_map)})
+        promoted.append({
+            "id": rec_id, "period": period, "period_type": ptype, "period_months": pmonths,
+            "metrics": sorted(normalized_metrics),
+        })
 
     ordered = [by_id[k] for k in sorted(by_id)]
     path.write_text(json.dumps(ordered, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

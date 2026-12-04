@@ -218,6 +218,7 @@ def sync_nse_universe(
 
     updated_summary = []
     overlap_warnings = []
+    reconciliation_records = []
     errors = []
     total_bars_added = 0
 
@@ -265,13 +266,28 @@ def sync_nse_universe(
                 if old_c and new_c and old_c > 0:
                     diff_pct = abs(new_c - old_c) / old_c
                     if diff_pct > Decimal("0.01"):
-                        overlap_warnings.append({
+                        warn = {
                             "symbol": sym, "session": day,
                             "existing_close": format(old_c, "f"),
                             "provider_close": format(new_c, "f"),
                             "diff_pct": round(float(diff_pct) * 100, 2),
+                        }
+                        overlap_warnings.append(warn)
+                        reconciliation_records.append({
+                            "recorded_at": captured, "kind": "overlap_warning",
+                            "provider": provider, **warn,
                         })
                 continue
+            if day in prices and overwrite:
+                old_c = _dec(prices[day].get("close"))
+                new_c = _dec(row["close"])
+                if old_c != new_c:
+                    reconciliation_records.append({
+                        "recorded_at": captured, "kind": "overwrite_correction",
+                        "provider": provider, "symbol": sym, "session": day,
+                        "existing_close": format(old_c, "f") if old_c is not None else None,
+                        "provider_close": format(new_c, "f") if new_c is not None else None,
+                    })
             sessions[day] = {
                 "session": day,
                 "open_time": f"{day}T09:00:00+03:00",
@@ -365,6 +381,11 @@ def sync_nse_universe(
         "tickers": {k: tickers_meta[k] for k in sorted(tickers_meta)},
     }
     index_path.write_text(json.dumps(universe_manifest, indent=2) + "\n")
+    recon_path = root / "reconciliation.jsonl"
+    if reconciliation_records:
+        with recon_path.open("a", encoding="utf-8") as stream:
+            for rec in reconciliation_records:
+                stream.write(json.dumps(rec, sort_keys=True) + "\n")
     return {
         "universe": str(root),
         "provider": provider,
@@ -375,6 +396,7 @@ def sync_nse_universe(
         "bars_added": total_bars_added,
         "overlap_warnings_count": len(overlap_warnings),
         "overlap_warnings": overlap_warnings[:25],
+        "reconciliation_logged": len(reconciliation_records),
         "errors_count": len(errors),
         "errors": errors,
         "updated": updated_summary,

@@ -168,10 +168,22 @@ def get_parser():
     fbt.add_argument("--participation", type=number, default=Decimal("0.05"))
     fbt.add_argument("--max-weight", type=number, default=Decimal("0.35"))
     fbt.add_argument("--max-sector-weight", type=number, help="optional maximum aggregate weight per sector, e.g. 0.40")
+    fbt.add_argument("--dividend-mode", choices=("strict", "scenario"), default="strict",
+                     help="strict requires verified ex/record dates; scenario allows notice-date fallback")
+    fbt.add_argument("--ex-lag-sessions", type=int, default=1,
+                     help="trading sessions before record_date used as ex-date when ex_date is absent (default: 1)")
     fbt.add_argument("--wht-pct", type=number, default=Decimal("5"), help="dividend withholding tax percent (default: 5)")
     fbt.add_argument("--no-dividends", action="store_true", help="disable catalog cash dividend crediting (price-only)")
+    fbt.add_argument("--risk-free-rate", type=float, default=0.0,
+                     help="annualized risk-free rate for excess Sharpe/Sortino (e.g. 0.12 for 12%% KES T-Bills)")
+    fbt.add_argument("--rf-schedule", type=Path, help="optional dated risk-free rate CSV/JSON (date,annual_rate)")
     fbt.add_argument("--start", help="optional inclusive start session (YYYY-MM-DD)")
     fbt.add_argument("--end", help="optional inclusive end session (YYYY-MM-DD)")
+    ua = commands.add_parser("universe-audit", help="audit exchange calendar, survivorship, split discontinuities, and catalog hygiene")
+    ua.add_argument("--universe", type=Path, help="multi-ticker universe directory (default: configured paths.universe)")
+    ua.add_argument("--catalog", type=Path, help="optional local dividend/financials catalog directory")
+    ua.add_argument("--discontinuity-threshold", type=float, default=0.35,
+                    help="flag single-session unadjusted moves >= threshold without a split record (default: 0.35)")
     web = commands.add_parser("serve", help="start the local AsOf web workstation")
     web.add_argument("--host", default="127.0.0.1")
     web.add_argument("--port", type=int, default=8765)
@@ -364,18 +376,27 @@ def run(args):
     if args.command == "factor-backtest":
         from .factor_backtest import FactorBacktestConfig, backtest_factor
         from .factors import load_universe
+        from .risk import load_rf_schedule
         uni = _cfg_path(args.universe, cfg_vals, "paths.universe", required_flag="--universe")
         cat = _cfg_path(args.catalog, cfg_vals, "paths.catalog")
+        rf_sched = load_rf_schedule(args.rf_schedule) if args.rf_schedule else None
         cfg = FactorBacktestConfig(
             factor=args.factor, factor_blend=args.factor_blend, direction=args.direction,
             top_n=args.top_n, weighting=args.weighting, rebalance=args.rebalance, min_adv=args.min_adv,
             cash=args.cash, fee_bps=args.fee_bps, slippage_bps=args.slippage_bps,
             participation=args.participation, max_weight=args.max_weight,
             max_sector_weight=args.max_sector_weight,
-            include_dividends=not args.no_dividends, wht_pct=args.wht_pct,
+            include_dividends=not args.no_dividends, dividend_mode=args.dividend_mode,
+            ex_lag_sessions=args.ex_lag_sessions, wht_pct=args.wht_pct,
+            risk_free_rate=args.risk_free_rate, rf_schedule=rf_sched,
             start=args.start, end=args.end,
         )
         return backtest_factor(load_universe(uni), cfg, catalog_dir=cat)
+    if args.command == "universe-audit":
+        from .audit import audit_universe
+        uni = _cfg_path(args.universe, cfg_vals, "paths.universe", required_flag="--universe")
+        cat = _cfg_path(args.catalog, cfg_vals, "paths.catalog")
+        return audit_universe(uni, catalog_dir=cat, discontinuity_threshold=args.discontinuity_threshold)
     if args.command == "serve":
         from .dividends import CORPUS
         from .web import serve

@@ -207,7 +207,7 @@ def test_sector_cap_composite_blend_dividends_wht_and_yearly_breakdown(tmp_path)
         catalog_dir=cat_dir,
     )
     assert rep["factor"] == "composite"
-    assert rep["return_basis"] == "total_return_net_of_costs_and_wht"
+    assert rep["return_basis"] == "total_return_strict_net_of_costs_and_wht"
     assert rep["sector_exposure"].get("Banking", 0.0) <= 0.42  # minor post-rebalance price drift allowed
     assert rep["total_dividends_net"] > 0
     assert rep["total_wht_paid"] > 0
