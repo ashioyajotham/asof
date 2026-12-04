@@ -42,3 +42,21 @@ The constrained model produced six dated sentiment features. We used the selecte
 The separate two-currency scenario allocates independent KES and USDT books. With the example's assumed loan terms, the KES book borrowed 100 fictional shares. Its recall was blocked by zero volume and then suspension. The January 13 buy-in covered all 100 shares with the specified premium. The book incurred KES 33.5342 in loan fees and owed the KES 120 dividend. These numbers verify cash-flow and timing mechanics. Empirical short-performance work needs dated loan inventory, fees, recall terms and executable market observations.
 
 The [study specification](../examples/kes-portfolio.json) fixes rates and assumptions. Raw historical FinGPT-MT 8B JSON evaluation dumps from this baseline check are archived at git tag `v0.1-legacy-crypto`. For full-filing PDF ingestion using deterministic rules with optional hosted Gemini fallback, see [Full-filing PDF extraction and NSE market data ingestion](full-filing-ingestion.md).
+
+## E. NSE factor study, December 2026 (exploratory)
+
+The full tables are in [nse-empirical-study-2023-2026.md](nse-empirical-study-2023-2026.md). They cover 74 NSE listings and 966 sessions from 2023-01-03 to 2026-11-24, with the excess-return benchmark taken from 204 weekly CBK 91-day auction rates ([cbk-91d-tbill-rates.csv](cbk-91d-tbill-rates.csv)). These results are **exploratory**. The strategies and the dividend/reversal blend were chosen after earlier passes over the same data, so the 2025–2026 split is a pseudo out-of-sample check.
+
+What the data supports:
+
+- **Short-horizon reversal exists and is not mainly a stale-price artifact.** About 24% of bars have zero volume, which can manufacture reversal. Requiring trades on the signal, entry and exit days, and entering one session after the signal, cut the 2025–2026 five-day Rank-IC on 20-day momentum from −0.072 to −0.056 (HAC t = −3.06, BH q = 0.011). In names with at least 2M KES of daily turnover it was −0.079 (t = −3.77). Roughly a quarter of the effect looks like bid-ask bounce; the rest survives.
+- **The reversal is not tradable long-only at retail costs.** It decays within about five sessions, while the 20-session IC is not significant once a day is skipped. Monthly bottom-5 portfolios lose to T-Bills at 180/15 bps (excess Sharpe −0.91, about 55× turnover). Quarterly rebalancing with a rank buffer cuts turnover to about 18× and turns returns positive (+32%), but still trails the equal-weight liquid benchmark by about 104 points. Trading often enough to capture the signal costs too much; trading rarely enough to avoid the costs misses the signal.
+- **Chasing 20-day winners lost money** in every cost and liquidity setting tested (−56% at 180/15 bps).
+- **CBK T-Bills are a demanding hurdle.** Through 2023–2024, when rates rose from 9.4% to 16.7%, strategies with a positive raw Sharpe often had zero or negative excess Sharpe.
+
+What the data does not support:
+
+- **Dividend-yield stock selection.** The cross-section averages about five names. Its in-sample IC did not hold in 2025–2026 (20-day q = 0.73). The top-3 portfolio's +148% matched the equal-weight benchmark (+0.5 points active) and, under strict entitlement rules, credited no dividends at all, because only 2 of 17 approved dividends have verified entitlement dates.
+- **Earnings yield.** There were too few comparable 12-month EPS records to evaluate it.
+
+Confirmatory tests are pre-registered in [preregistration/](preregistration/README.md). The spec (SHA-256 `1887d15a…`) fixes eight hypotheses and their predictions before any holdout data exists. It is scored only once 250 sessions after 2026-11-24 have accumulated.

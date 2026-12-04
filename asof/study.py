@@ -16,8 +16,28 @@ from .factors import (
 from .risk import benjamini_hochberg_fdr, newey_west_tstat, sharpe_ratio, sortino_ratio
 
 
-def _evaluate_ic_window(panel, closes_by_sym, bar_closes, sessions, factor_names, horizons):
-    """Evaluate daily cross-sectional Rank-IC with overlap-adjusted Newey-West HAC t-stats and BH-FDR q-values."""
+def _ic_inputs(universe, catalog_dir, *, min_adv, require_trade=False, blend=None):
+    """Build factor panel, close/volume series, and optional composite scores for Rank-IC evaluation."""
+    panel, closes_by_sym = compute_factor_panel(
+        universe, catalog_dir=catalog_dir, min_adv=min_adv, require_trade=require_trade,
+    )
+    bar_closes = {sym: [float(b.close) for b in ds.bars] for sym, ds in universe.items()}
+    bar_vols = {sym: [float(b.volume) for b in ds.bars] for sym, ds in universe.items()}
+    parsed = parse_factor_blend(blend)
+    if parsed:
+        for sess in panel:
+            for sym, val in compute_composite_scores(panel[sess], parsed).items():
+                panel[sess][sym]["composite"] = val
+    return panel, closes_by_sym, bar_closes, bar_vols
+
+
+def _evaluate_ic_window(panel, closes_by_sym, bar_closes, sessions, factor_names, horizons,
+                        *, bar_vols=None, skip=0, require_trade=False):
+    """Evaluate daily cross-sectional Rank-IC with overlap-adjusted Newey-West HAC t-stats and BH-FDR q-values.
+
+    skip: sessions between signal close and entry close (skip=1 removes same-day bid-ask bounce).
+    require_trade: drop pairs where the signal, entry, or exit session had zero volume (stale prices).
+    """
     results = {}
     p_map = {}
 
@@ -34,9 +54,18 @@ def _evaluate_ic_window(panel, closes_by_sym, bar_closes, sessions, factor_names
                         continue
                     idx, c0 = closes_by_sym[sym][session]
                     series = bar_closes[sym]
-                    if idx + h >= len(series) or c0 <= 0:
+                    entry = idx + skip
+                    exit_ = entry + h
+                    if exit_ >= len(series):
                         continue
-                    fwd_ret = (series[idx + h] / c0) - 1.0
+                    if require_trade and bar_vols is not None:
+                        vols = bar_vols[sym]
+                        if vols[idx] <= 0 or vols[entry] <= 0 or vols[exit_] <= 0:
+                            continue
+                    c_entry = series[entry]
+                    if c_entry <= 0:
+                        continue
+                    fwd_ret = (series[exit_] / c_entry) - 1.0
                     if isfinite(fwd_ret):
                         pairs.append((fval, fwd_ret))
                 if len(pairs) < 3:
@@ -154,16 +183,11 @@ def run_empirical_study(
     audit = audit_universe(universe_dir, catalog_dir=catalog_dir)
     universe = load_universe(universe_dir)
     parsed_blend = parse_factor_blend(blend)
-    panel, closes_by_sym = compute_factor_panel(universe, catalog_dir=catalog_dir, min_adv=min_adv)
-    bar_closes = {sym: [float(b.close) for b in ds.bars] for sym, ds in universe.items()}
+    panel, closes_by_sym, bar_closes, bar_vols = _ic_inputs(universe, catalog_dir, min_adv=min_adv, blend=blend)
     all_sessions = sorted(panel)
 
     factor_names = list(FACTOR_NAMES)
     if parsed_blend:
-        for sess in all_sessions:
-            comp = compute_composite_scores(panel[sess], parsed_blend)
-            for sym, val in comp.items():
-                panel[sess][sym]["composite"] = val
         factor_names.append("composite")
 
     is_sessions = [s for s in all_sessions if s < split_date]
@@ -175,11 +199,42 @@ def run_empirical_study(
         "out_of_sample": _evaluate_ic_window(panel, closes_by_sym, bar_closes, oos_sessions, factor_names, horizons),
     }
 
+    # Microstructure robustness: stale-price filter and skip-a-day entry on reversal-sensitive factors.
+    rob_factors = [f for f in ("momentum_20d", "momentum_60d", "composite") if f in factor_names]
+    rob_horizons = tuple(h for h in horizons if h >= 5) or tuple(horizons)
+    traded_inputs = _ic_inputs(universe, catalog_dir, min_adv=min_adv, require_trade=True, blend=blend)
+    liquid_inputs = _ic_inputs(universe, catalog_dir, min_adv=max(2_000_000.0, min_adv), require_trade=True, blend=blend)
+    variants = [
+        ("baseline", (panel, closes_by_sym, bar_closes, bar_vols), 0, False),
+        ("traded_both_days", traded_inputs, 0, True),
+        ("traded_skip1", traded_inputs, 1, True),
+        ("traded_skip1_adv2m", liquid_inputs, 1, True),
+    ]
+    robustness = {}
+    for v_name, (v_panel, v_cbs, v_closes, v_vols), v_skip, v_req in variants:
+        v_sessions = sorted(v_panel)
+        windows = {
+            "full": v_sessions,
+            "in_sample": [s for s in v_sessions if s < split_date],
+            "out_of_sample": [s for s in v_sessions if s >= split_date],
+        }
+        robustness[v_name] = {
+            "skip": v_skip,
+            "require_trade": v_req,
+            "windows": {
+                w: _evaluate_ic_window(v_panel, v_cbs, v_closes, w_sess, rob_factors, rob_horizons,
+                                       bar_vols=v_vols, skip=v_skip, require_trade=v_req)
+                for w, w_sess in windows.items()
+            },
+        }
+
     strategy_specs = [
-        ("momentum_20d_top", {"factor": "momentum_20d", "direction": "top", "top_n": top_n, "max_weight": Decimal("0.35")}),
-        ("reversal_20d_bottom", {"factor": "momentum_20d", "direction": "bottom", "top_n": top_n, "max_weight": Decimal("0.35")}),
-        ("dividend_yield_top", {"factor": "dividend_yield", "direction": "top", "top_n": min(3, top_n), "max_weight": Decimal("0.40")}),
-        ("composite_yield_reversal", {"factor_blend": parsed_blend, "direction": "top", "top_n": top_n, "max_weight": Decimal("0.35")}),
+        ("momentum_20d_top", {"factor": "momentum_20d", "direction": "top", "top_n": top_n, "max_weight": Decimal("0.35"), "rebalance": "monthly"}),
+        ("reversal_20d_bottom", {"factor": "momentum_20d", "direction": "bottom", "top_n": top_n, "max_weight": Decimal("0.35"), "rebalance": "monthly"}),
+        ("reversal_20d_quarterly_buffer", {"factor": "momentum_20d", "direction": "bottom", "top_n": top_n, "max_weight": Decimal("0.35"), "rebalance": "quarterly", "rank_buffer": top_n}),
+        ("reversal_60d_quarterly_buffer", {"factor": "momentum_60d", "direction": "bottom", "top_n": top_n, "max_weight": Decimal("0.35"), "rebalance": "quarterly", "rank_buffer": top_n}),
+        ("dividend_yield_top", {"factor": "dividend_yield", "direction": "top", "top_n": min(3, top_n), "max_weight": Decimal("0.40"), "rebalance": "monthly"}),
+        ("composite_yield_reversal", {"factor_blend": parsed_blend, "direction": "top", "top_n": top_n, "max_weight": Decimal("0.35"), "rebalance": "monthly"}),
     ]
 
     window_bounds = {
@@ -203,7 +258,6 @@ def run_empirical_study(
                     continue
                 cfg = FactorBacktestConfig(
                     **s_kwargs,
-                    rebalance="monthly",
                     min_adv=min_adv,
                     fee_bps=Decimal("180"),
                     slippage_bps=Decimal("15"),
@@ -225,7 +279,6 @@ def run_empirical_study(
             for adv in min_adv_grid:
                 cfg = FactorBacktestConfig(
                     **s_kwargs,
-                    rebalance="monthly",
                     min_adv=float(adv),
                     fee_bps=Decimal(str(fee_bps)),
                     slippage_bps=Decimal(str(slip_bps)),
@@ -265,6 +318,7 @@ def run_empirical_study(
         },
         "audit": audit,
         "factor_ic": ic_windows,
+        "robustness": robustness,
         "walk_forward": walk_forward,
         "sensitivity": sensitivity,
     }
@@ -290,6 +344,8 @@ def render_study_markdown(report):
     lines = [
         "# ASOF Empirical NSE Factor Study",
         "",
+        "> **Status: EXPLORATORY.** Strategy and blend choices below were informed by earlier full-sample exploration that included the 2025-2026 window, so the out-of-sample split is a *pseudo* out-of-sample check, not a confirmatory test. Confirmatory evaluation is reserved for the hash-pinned pre-registered holdout in `docs/preregistration/`.",
+        "",
         "> **Research question:** Across a multi-year Nairobi Securities Exchange equity universe, do point-in-time price and fundamental factors provide statistically and economically measurable excess value after realistic Kenyan transaction costs, liquidity constraints, and KES risk-free benchmarks?",
         "",
         "## 1. Provenance & Study Design",
@@ -297,7 +353,7 @@ def render_study_markdown(report):
         f"- **Universe snapshot:** `{audit['universe']}` (`{audit['tickers_total']}` listings, `{audit['bars_total']:,}` daily bars, SHA-256 `{audit['universe_sha256'][:16]}…`)",
         f"- **Full sample:** `{sw['full']['start']}` → `{sw['full']['end']}` (`{sw['full']['sessions']}` sessions)",
         f"- **In-sample / Discovery:** `{sw['in_sample']['start']}` → `{sw['in_sample']['end']}` (`{sw['in_sample']['sessions']}` sessions)",
-        f"- **Frozen Out-of-Sample:** `{sw['out_of_sample']['start']}` → `{sw['out_of_sample']['end']}` (`{sw['out_of_sample']['sessions']}` sessions, cutoff `{report['split_date']}`)",
+        f"- **Pseudo Out-of-Sample (exploratory):** `{sw['out_of_sample']['start']}` → `{sw['out_of_sample']['end']}` (`{sw['out_of_sample']['sessions']}` sessions, cutoff `{report['split_date']}`)",
         f"- **Primary liquidity filter:** 20D KES ADV ≥ `{report['primary_min_adv_kes']:,.0f}` KES; monthly rebalance; `40%` max sector cap; `5%` daily volume participation cap; `5%` resident dividend WHT",
         f"- **Risk-free benchmark:** `{rf_info['rf_source']}` (reported alongside `rf = 0%` reference)",
     ]
@@ -329,7 +385,7 @@ def render_study_markdown(report):
         "Overlapping `h`-day forward returns exhibit lag `h - 1` autocorrelation. All t-statistics use Bartlett-kernel Newey-West HAC standard errors (`lags = h - 1`), and `q-value` applies Benjamini-Hochberg FDR correction across all tested `(factor, horizon)` hypotheses within each window.",
         "",
     ])
-    for w_label, w_key in (("Full Sample", "full"), ("In-Sample", "in_sample"), ("Out-of-Sample", "out_of_sample")):
+    for w_label, w_key in (("Full Sample", "full"), ("In-Sample", "in_sample"), ("Pseudo Out-of-Sample", "out_of_sample")):
         lines.append(f"### {w_label}")
         lines.append("")
         lines.append("| Factor | Horizon | Sessions | Avg N | Mean IC | HAC t-stat | p-value | BH FDR q | Hit Rate | Quantile Spread |")
@@ -347,6 +403,31 @@ def render_study_markdown(report):
                     f"{_num(m['mean_ic'], 4)} | {_num(m['hac_t_stat'], 2)} | {_num(m['p_value'], 4)} | "
                     f"{sig}{_num(m['fdr_q_value'], 4)}{end_sig} | {_pct(m['hit_rate'])} | {_pct(m['mean_spread'])} |"
                 )
+        lines.append("")
+
+    rob = report.get("robustness") or {}
+    if rob:
+        lines.extend([
+            "## 3b. Microstructure Robustness (Stale Prices & Bid-Ask Bounce)",
+            "",
+            "About a quarter of NSE bars have zero volume, so many closes are stale marks that mechanically manufacture short-term reversal. "
+            "Variants: `baseline` (as above); `traded_both_days` (signal, entry and exit sessions must all have volume > 0); "
+            "`traded_skip1` (additionally enter one session after the signal close); `traded_skip1_adv2m` (same, with 20D ADV >= 2M KES).",
+            "",
+            "| Variant | Factor | Horizon | Window | Sessions | Avg N | Mean IC | HAC t-stat | BH FDR q |",
+            "|---|---|---:|---|---:|---:|---:|---:|---:|",
+        ])
+        for v_name, v in rob.items():
+            for w_key in ("full", "in_sample", "out_of_sample"):
+                for fname, hmap in v["windows"][w_key].items():
+                    for h, m in hmap.items():
+                        if m["evaluated_sessions"] == 0:
+                            continue
+                        lines.append(
+                            f"| `{v_name}` | `{fname}` | {h}d | {w_key} | {m['evaluated_sessions']} | "
+                            f"{m['avg_universe_size']:.1f} | {_num(m['mean_ic'], 4)} | {_num(m['hac_t_stat'], 2)} | "
+                            f"{_num(m['fdr_q_value'], 4)} |"
+                        )
         lines.append("")
 
     lines.extend([
