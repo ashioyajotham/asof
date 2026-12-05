@@ -1,0 +1,1361 @@
+[
+  {
+    "id": "ABSA-2023-03-29-2022",
+    "symbol": "ABSA",
+    "period": "2022",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2023-03-29",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://annualreport.cma.or.ke/media/BANKING/ABSA%20Bank/documents/2022.pdf",
+    "pdf_sha256": "7bff683ee8d809aff7161eb870b83270dea16395dc7e1e394d1e3cbcb264e11e",
+    "metrics": {
+      "eps": {
+        "value": "2.69",
+        "raw_value": "2.69",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2022",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 149,
+            "quote": "Basic earnings per share 2.69 2.00 2.55 1.90"
+          }
+        ],
+        "prior_period": "2021",
+        "prior_raw_value": "2.00",
+        "prior_value": "2.00"
+      }
+    }
+  },
+  {
+    "id": "ABSA-2026-03-04-2025",
+    "symbol": "ABSA",
+    "period": "2025",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2026-03-04",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.nse.co.ke/wp-content/uploads/ABSA-Bank-Kenya-Plc-Audited-Group-Results-for-the-Year-Ended-31-Dec-2025.pdf",
+    "pdf_sha256": "d6855be84a22d27f0251fee07a286beb0aff39bf8dc4ca140ddbc4ce75a3181f",
+    "metrics": {
+      "eps": {
+        "value": "4.22",
+        "raw_value": "4.22",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2025",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Earnings per share (Shs) 3.62 3.86 3.84 4.22"
+          }
+        ],
+        "prior_period": "2024",
+        "prior_raw_value": "3.84",
+        "prior_value": "3.84"
+      }
+    }
+  },
+  {
+    "id": "BAT-2026-02-26-2025",
+    "symbol": "BAT",
+    "period": "2025",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2026-02-26",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.nse.co.ke/wp-content/uploads/BAT-Kenya-Plc-Audited-Results-for-the-Year-Ended-31-Dec-2025.pdf",
+    "pdf_sha256": "076d88b44420ce6757dfffecf8e57f6bcc15e3900959ce1f1bf7f004eaae5c56",
+    "metrics": {
+      "eps": {
+        "value": "52.46",
+        "raw_value": "52.46",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2025",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Basic and diluted earnings per share (KShs) 52.46 44.83"
+          }
+        ],
+        "prior_period": "2024",
+        "prior_raw_value": "44.83",
+        "prior_value": "44.83"
+      }
+    }
+  },
+  {
+    "id": "COOP-2024-03-20-2023",
+    "symbol": "COOP",
+    "period": "2023",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2024-03-20",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.co-opbank.co.ke/wp-content/uploads/2024/03/Co-op-Bank-Group-FY2023-Financials.pdf",
+    "pdf_sha256": "968d56753297ac0546b8625321b635e044e982de8c8e026312276a2b60cc4190",
+    "metrics": {
+      "eps": {
+        "value": "3.92",
+        "raw_value": "3.92",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2023",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Basic Earnings per share 3.92 3.72 3.66 3.35"
+          }
+        ],
+        "prior_period": "2022",
+        "prior_raw_value": "3.72",
+        "prior_value": "3.72"
+      }
+    }
+  },
+  {
+    "id": "COOP-2025-03-19-2024",
+    "symbol": "COOP",
+    "period": "2024",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2025-03-19",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.co-opbank.co.ke/wp-content/uploads/2025/03/CO-OP-Bank-FY-Financials-2024.pdf",
+    "pdf_sha256": "61927cc33c9d0578763e887bc277d2abae4a6b2b1705296639b5e9dc9e58fcff",
+    "metrics": {
+      "eps": {
+        "value": "4.33",
+        "raw_value": "4.33",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2024",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Basic Earnings per share 4.33 3.92 3.92 3.66"
+          }
+        ],
+        "prior_period": "2023",
+        "prior_raw_value": "3.92",
+        "prior_value": "3.92"
+      }
+    }
+  },
+  {
+    "id": "COOP-2026-03-18-2025",
+    "symbol": "COOP",
+    "period": "2025",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2026-03-18",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.co-opbank.co.ke/wp-content/uploads/2026/03/CO-OP-Bank-Financials-2025.pdf",
+    "pdf_sha256": "2043525e3c4ea33ee6ed21e29c2caa5fc9d4481ec141d8cba62e1df0273e7eb9",
+    "metrics": {
+      "eps": {
+        "value": "5.04",
+        "raw_value": "5.04",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2025",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Basic Earnings per share 5.04 4.33 4.51 3.92"
+          }
+        ],
+        "prior_period": "2024",
+        "prior_raw_value": "4.33",
+        "prior_value": "4.33"
+      }
+    }
+  },
+  {
+    "id": "DTK-2024-03-26-2023",
+    "symbol": "DTK",
+    "period": "2023",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2024-03-26",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.nse.co.ke/wp-content/uploads/Diamond-Trust-Bank-Kenya-Limited-Audited-Group-Bank-Results-for-the-Year-Ended-31-Dec-2023.pdf",
+    "pdf_sha256": "eb1b2c43010ee008630b11c572d50e4c8064df27c8e0e8b5cc1e92f89beed349",
+    "metrics": {
+      "eps": {
+        "value": "24.60",
+        "raw_value": "24.60",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2023",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Earnings per Share (Shs per share) - basic and diluted 24.60 21.68 17.83 16.16"
+          }
+        ],
+        "prior_period": "2022",
+        "prior_raw_value": "21.68",
+        "prior_value": "21.68"
+      }
+    }
+  },
+  {
+    "id": "DTK-2026-03-23-2025",
+    "symbol": "DTK",
+    "period": "2025",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2026-03-23",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://annualreport.cma.or.ke/media/BANKING/Diamond%20Trust%20Bank%20Kenya/documents/2025.pdf",
+    "pdf_sha256": "32f60e11261424b1dcaf58ea87d7e5eff609752ed562c491598fecec5950bf05",
+    "metrics": {
+      "eps": {
+        "value": "33.65",
+        "raw_value": "33.65",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2025",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 64,
+            "quote": "Earnings per share (Shs per share) Basic and diluted 12 33.65 27.33"
+          }
+        ],
+        "prior_period": "2024",
+        "prior_raw_value": "27.33",
+        "prior_value": "27.33"
+      }
+    }
+  },
+  {
+    "id": "EABL-2023-08-22-2023",
+    "symbol": "EABL",
+    "period": "2023",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2023-08-22",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.eabl.com/~/media/Files/E/eabl/documents/investor/agm/2023/notice-of-eabl-2023-annual-general-meeting.pdf",
+    "pdf_sha256": "f9ab7f81b372398dd335dc7802886b342716a7fdd1354a31ace9abac0f96aac4",
+    "metrics": {
+      "eps": {
+        "value": "12.47",
+        "raw_value": "12.47",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2023",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 2,
+            "quote": "Basic earnings per share 12.47 15.00"
+          }
+        ],
+        "prior_period": "2022",
+        "prior_raw_value": "15.00",
+        "prior_value": "15.00"
+      }
+    }
+  },
+  {
+    "id": "EQTY-2023-03-27-2022",
+    "symbol": "EQTY",
+    "period": "2022",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2023-03-27",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://annualreport.cma.or.ke/media/BANKING/Equity%20Bank/documents/2022_kjcRqzz.pdf",
+    "pdf_sha256": "23f21a447d91560280655fe755b617665485e9bae62604df63f2d953b2b2d488",
+    "metrics": {
+      "eps": {
+        "value": "11.90",
+        "raw_value": "11.90",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2022",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 127,
+            "quote": "Earnings per share (basic and diluted) (Shs) 34 11.90 10.38"
+          }
+        ],
+        "prior_period": "2021",
+        "prior_raw_value": "10.38",
+        "prior_value": "10.38"
+      }
+    }
+  },
+  {
+    "id": "EQTY-2025-03-27-2024",
+    "symbol": "EQTY",
+    "period": "2024",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2025-03-27",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://equitygroupholdings.com/wp-content/uploads/2025/06/Equity-Group-Holdings-PLC-2024-Integrated-Report-and-Financial-Statements.pdf",
+    "pdf_sha256": "fa611b5d3701b9df6bd59cfeb9843c8c1e7473e5d202bb9cd0f57c8b2b5b0e6f",
+    "metrics": {
+      "eps": {
+        "value": "12.34",
+        "raw_value": "12.34",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2024",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 132,
+            "quote": "Earnings per share (basic and diluted) (Shs) 34 12.34 11.12"
+          }
+        ],
+        "prior_period": "2023",
+        "prior_raw_value": "11.12",
+        "prior_value": "11.12"
+      }
+    }
+  },
+  {
+    "id": "IMH-2023-03-28-2022",
+    "symbol": "IMH",
+    "period": "2022",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2023-03-28",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://annualreport.cma.or.ke/media/BANKING/I%26M%20Holdings/documents/2022.pdf",
+    "pdf_sha256": "89b7e4d4d964b4ad217589b7a5f973203e235a49e5d146c88dfc08ecf478a86e",
+    "metrics": {
+      "eps": {
+        "value": "6.77",
+        "raw_value": "6.77",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2022",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 43,
+            "quote": "Basic and diluted earnings per share - (KShs) 17 6.77 4.92 3.71 4.05"
+          }
+        ],
+        "prior_period": "2021",
+        "prior_raw_value": "4.92",
+        "prior_value": "4.92"
+      }
+    }
+  },
+  {
+    "id": "IMH-2025-03-26-2024",
+    "symbol": "IMH",
+    "period": "2024",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2025-03-26",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.imbankgroup.com/wp-content/uploads/2025/05/IM-INTEGRATED-REPORT-.pdf",
+    "pdf_sha256": "3e4d3a977f56199a8ba08623212cafe8d759e99c31b5a20c0e1226ca4dc177ec",
+    "metrics": {
+      "eps": {
+        "value": "9.30",
+        "raw_value": "9.30",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2024",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 134,
+            "quote": "Basic earnings per share - (KShs) 16 9.30 7.63 2.86 4.34"
+          }
+        ],
+        "prior_period": "2023",
+        "prior_raw_value": "7.63",
+        "prior_value": "7.63"
+      }
+    }
+  },
+  {
+    "id": "KCB-2024-03-20-2023",
+    "symbol": "KCB",
+    "period": "2023",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2024-03-20",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://annualreport.cma.or.ke/media/BANKING/Kenya%20Commercial%20Bank/documents/2023.pdf",
+    "pdf_sha256": "882b2c728617044aec77d646414621e4a331b6eed006b988eac11dbbf81efc2a",
+    "metrics": {
+      "eps": {
+        "value": "11.66",
+        "raw_value": "11.66",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2023",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "18. EARNINGS PER SHARE- DILUTED & BASIC KSHS 0.47 0.64 (0.71) 0.10 0.24 10.02 11.66 12.71"
+          }
+        ],
+        "prior_period": "2022",
+        "prior_raw_value": "12.71",
+        "prior_value": "12.71"
+      }
+    }
+  },
+  {
+    "id": "KCB-2025-03-12-2024",
+    "symbol": "KCB",
+    "period": "2024",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2025-03-12",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://annualreport.cma.or.ke/media/BANKING/Kenya%20Commercial%20Bank/documents/2024.pdf",
+    "pdf_sha256": "c8119d56922f9eae688be044661adb9dd8a0981faf30ed3958aacbf5e53b9f9e",
+    "metrics": {
+      "eps": {
+        "value": "18.70",
+        "raw_value": "18.70",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2024",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Earnings per share basic (in Kshs) 18.70 11.26"
+          }
+        ],
+        "prior_period": "2023",
+        "prior_raw_value": "11.26",
+        "prior_value": "11.26"
+      }
+    }
+  },
+  {
+    "id": "KCB-2026-03-11-2025",
+    "symbol": "KCB",
+    "period": "2025",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2026-03-11",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://annualreport.cma.or.ke/media/BANKING/Kenya%20Commercial%20Bank/documents/2025.pdf",
+    "pdf_sha256": "d1434d879a64c866c29a464e827845ea02d88c85ef225e20fe7fe37807869127",
+    "metrics": {
+      "eps": {
+        "value": "20.80",
+        "raw_value": "20.80",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2025",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 78,
+            "quote": "Earnings per share for profit attributable to the ordinary equity holders of the Company: Basic earnings per share 20.80 18.70"
+          }
+        ],
+        "prior_period": "2024",
+        "prior_raw_value": "18.70",
+        "prior_value": "18.70"
+      }
+    }
+  },
+  {
+    "id": "KEGN-2024-10-28-2024",
+    "symbol": "KEGN",
+    "period": "2024",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2024-10-28",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.nse.co.ke/wp-content/uploads/KenGen-Plc-Audited-Financial-Results-for-the-Year-Ended-30th-Jun-2024.pdf",
+    "pdf_sha256": "907e29edceee8a47a06d3781375d0310b578a9f9b492f931880322b4f8771230",
+    "metrics": {
+      "eps": {
+        "value": "1.03",
+        "raw_value": "1.03",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2024",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Basic and diluted earnings per share (KShs) 1.03 0.76"
+          }
+        ],
+        "prior_period": "2023",
+        "prior_raw_value": "0.76",
+        "prior_value": "0.76"
+      }
+    }
+  },
+  {
+    "id": "KPLC-2022-10-27-2022",
+    "symbol": "KPLC",
+    "period": "2022",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2022-10-27",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://annualreport.cma.or.ke/media/ENERGY%20AND%20PETROLEUM/Kenya%20Power%20%26%20Lighting%20Co%20Ltd/documents/2022.pdf",
+    "pdf_sha256": "860eb735ff106ac69d01503aefe4348440ecb867697af07829b35838e3df2138",
+    "metrics": {
+      "eps": {
+        "value": "1.80",
+        "raw_value": "1.80",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2022",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 92,
+            "quote": "Basic and diluted earnings per share (Shs) 14 1.80 0.76"
+          }
+        ],
+        "prior_period": "2021",
+        "prior_raw_value": "0.76",
+        "prior_value": "0.76"
+      }
+    }
+  },
+  {
+    "id": "KPLC-2024-10-28-2024",
+    "symbol": "KPLC",
+    "period": "2024",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2024-10-28",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.kplc.co.ke/storage/01JBBBBHR4WNEZJST4AN0TS0MG.pdf",
+    "pdf_sha256": "4e5909e1f6af3b773947d390a36fb830fca2c09daf5f733c1d4dfa2062d8cd70",
+    "metrics": {
+      "eps": {
+        "value": "15.41",
+        "raw_value": "15.41",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2024",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Basic and diluted earnings per share (Kshs) 15.41 (1.64)"
+          }
+        ],
+        "prior_period": "2023",
+        "prior_raw_value": "-1.64",
+        "prior_value": "-1.64"
+      }
+    }
+  },
+  {
+    "id": "KPLC-2025-10-06-2025",
+    "symbol": "KPLC",
+    "period": "2025",
+    "notice_date": "2025-10-06",
+    "ingested_at": "2026-11-24T15:46:08Z",
+    "source": "https://www.kplc.co.ke/storage/01K6Z8XAY9BAVJP0EQY2RYRS13.pdf",
+    "pdf_sha256": "16c6448aa3b9ce043e7ac6132fd7800e5838b8cf1adf3982ea227977247c2ede",
+    "metrics": {
+      "profit_before_tax": {
+        "value": "35375000000",
+        "raw_value": "35375",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000000",
+        "period": "2025",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Profit Before Tax 35,375 43,666 Operating expenses decreased by KShs.3.86 billion, mainly due to lower expected credit losses."
+          }
+        ],
+        "prior_period": null,
+        "prior_raw_value": "43666",
+        "prior_value": "43666000000"
+      },
+      "profit_after_tax": {
+        "value": "24467000000",
+        "raw_value": "24467",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000000",
+        "period": "2025",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Profit After Tax 24,467 30,080 operational efficiency."
+          }
+        ],
+        "prior_period": null,
+        "prior_raw_value": "30080",
+        "prior_value": "30080000000"
+      },
+      "eps": {
+        "value": "12.54",
+        "raw_value": "12.54",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2025",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Basic and diluted earnings per share (Kshs) 12.54 15.41 on loan revaluations of KShs.7.89 billion recorded in the prior year reversed to an exchange loss of"
+          }
+        ],
+        "prior_period": null,
+        "prior_raw_value": "15.41",
+        "prior_value": "15.41"
+      },
+      "total_equity": {
+        "value": "109335000000",
+        "raw_value": "109335",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000000",
+        "period": "2025",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Shareholders’ equity 109,335 87,314 KShs.0.20 per ordinary share was paid during the year. Building on this momentum, the Board is"
+          }
+        ],
+        "prior_period": null,
+        "prior_raw_value": "87314",
+        "prior_value": "87314000000"
+      }
+    }
+  },
+  {
+    "id": "KPLC-2026-11-05-2026",
+    "symbol": "KPLC",
+    "period": "2026",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2026-11-05",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.kplc.co.ke/storage/01M7M7PJEYK32F5F93PBZ3Q2W2.pdf",
+    "pdf_sha256": "1c87b13a820e2004748d85ecf857bac80c516c42c3a9fca28bbea017ba6cef07",
+    "metrics": {
+      "eps": {
+        "value": "12.81",
+        "raw_value": "12.81",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2026",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 2,
+            "quote": "Basic and diluted earnings per share (KShs) 12.81 12.54"
+          }
+        ],
+        "prior_period": "2025",
+        "prior_raw_value": "12.54",
+        "prior_value": "12.54"
+      }
+    }
+  },
+  {
+    "id": "NCBA-2024-03-27-2023",
+    "symbol": "NCBA",
+    "period": "2023",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2024-03-27",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://ncbagroup.com/wp-content/uploads/securepdfs/2025/01/Abridged-Financials-2023-28.04.2024.pdf",
+    "pdf_sha256": "1f2f77f40034dc1bde7e5468a8acb9576f0f5ec1b8cd42ea28c0a1a2f96c1402",
+    "metrics": {
+      "eps": {
+        "value": "13.02",
+        "raw_value": "13.02",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2023",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "EARNINGS PER SHARE - BASIC AND DILUTED 13.02 8.36"
+          }
+        ],
+        "prior_period": "2022",
+        "prior_raw_value": "8.36",
+        "prior_value": "8.36"
+      }
+    }
+  },
+  {
+    "id": "NCBA-2026-03-25-2025",
+    "symbol": "NCBA",
+    "period": "2025",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2026-03-25",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://ncbagroup.com/wp-content/uploads/2026/04/NCBA-Group-Annual-Report-and-Financial-Statements-FY2025.pdf",
+    "pdf_sha256": "9d2489e18a10710090573977547194a0ba46d3a87c3a049f079204d7b30cf78d",
+    "metrics": {
+      "eps": {
+        "value": "14.20",
+        "raw_value": "14.20",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2025",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 21,
+            "quote": "Earnings per share – basic and diluted (KES) 20 14.20 13.28 8.52 7.23"
+          }
+        ],
+        "prior_period": "2024",
+        "prior_raw_value": "13.28",
+        "prior_value": "13.28"
+      }
+    }
+  },
+  {
+    "id": "SBIC-2026-03-10-2025",
+    "symbol": "SBIC",
+    "period": "2025",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2026-03-10",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.nse.co.ke/wp-content/uploads/Stanbic-Holdings-Plc-Audited-Results-of-the-Group-for-the-Year-ended-31-Dec-2025.pdf",
+    "pdf_sha256": "17e293374a207c12c45400c7ef958e304f2a1b4c28646e6d765b9d5596ffdaad",
+    "metrics": {
+      "eps": {
+        "value": "34.70",
+        "raw_value": "34.70",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2025",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Earnings per share basic and diluted (in KShs): 34.70 34.70"
+          }
+        ],
+        "prior_period": "2024",
+        "prior_raw_value": "34.70",
+        "prior_value": "34.70"
+      }
+    }
+  },
+  {
+    "id": "SCBK-2022-03-14-2021",
+    "symbol": "SCBK",
+    "period": "2021",
+    "notice_date": "2022-03-14",
+    "ingested_at": "2026-11-24T15:46:07Z",
+    "source": "https://av.sc.com/ke/content/docs/ke-2021-standard-chartered-kenya-limited-full-year-results.pdf",
+    "pdf_sha256": "0db339e5bb89deae63e7f61d0dfbc5612cf934f07e897363f60168b7282334c8",
+    "metrics": {
+      "loans_and_advances": {
+        "value": "125974590000",
+        "raw_value": "125974590",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000",
+        "period": "2021",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Loans and advances to customers (net) 125,974,590 121,524,227 125,974,590 121,524,227 c) Other contingent liabilities - -"
+          }
+        ],
+        "prior_period": "2020",
+        "prior_raw_value": "121524227",
+        "prior_value": "121524227000"
+      },
+      "total_assets": {
+        "value": "335111486000",
+        "raw_value": "335111486",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000",
+        "period": "2021",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "TOTAL ASSETS 335,111,486 325,872,857 334,871,938 325,605,070 j) Core capital/total risk weighted assets 15.53% 15.87%"
+          }
+        ],
+        "prior_period": "2020",
+        "prior_raw_value": "325872857",
+        "prior_value": "325872857000"
+      },
+      "customer_deposits": {
+        "value": "265469114000",
+        "raw_value": "265469114",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000",
+        "period": "2021",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Customer deposits 265,469,114 256,497,530 265,469,114 256,497,530 m) Total capital/total risk weighted assets 17.76% 18.47%"
+          }
+        ],
+        "prior_period": "2020",
+        "prior_raw_value": "256497530",
+        "prior_value": "256497530000"
+      },
+      "total_equity": {
+        "value": "52479395000",
+        "raw_value": "52479395",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000",
+        "period": "2021",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "TOTAL SHAREHOLDERS' EQUITY 52,479,395 50,218,630 53,214,106 50,890,038 non-voting, non-participating and non-convertible preference shares for the period 30 June 2021 to 30 December 2021 at the"
+          }
+        ],
+        "prior_period": "2020",
+        "prior_raw_value": "50218630",
+        "prior_value": "50218630000"
+      },
+      "revenue": {
+        "value": "28228528000",
+        "raw_value": "28228528",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000",
+        "period": "2021",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "TOTAL OPERATING INCOME 28,228,528 26,767,859 29,164,419 27,406,934"
+          }
+        ],
+        "prior_period": "2020",
+        "prior_raw_value": "26767859",
+        "prior_value": "26767859000"
+      },
+      "profit_before_tax": {
+        "value": "12141504000",
+        "raw_value": "12141504",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000",
+        "period": "2021",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Profit/ (loss) before tax and exceptional items 12,141,504 7,018,311 12,598,053 7,396,058 Shil/i.rightngi Fundsº"
+          }
+        ],
+        "prior_period": "2020",
+        "prior_raw_value": "7018311",
+        "prior_value": "7018311000"
+      },
+      "profit_after_tax": {
+        "value": "8980536000",
+        "raw_value": "8980536",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000",
+        "period": "2021",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "Profit/ (loss) after tax and exceptional items 8,980,536 5,329,501 9,043,839 5,440,417"
+          }
+        ],
+        "prior_period": "2020",
+        "prior_raw_value": "5329501",
+        "prior_value": "5329501000"
+      },
+      "eps": {
+        "value": "23.32",
+        "raw_value": "23.32",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2021",
+        "citations": [
+          {
+            "page": 1,
+            "quote": "EARNINGS PER SHARE - BASIC & DILUTED (KShs) 23.32 13.66 23.49 13.95 is licensed by the Capital Markets Authority as a Fund Manager. Terms and Condit/i.rightons apply."
+          }
+        ],
+        "prior_period": "2020",
+        "prior_raw_value": "13.66",
+        "prior_value": "13.66"
+      }
+    }
+  },
+  {
+    "id": "SCBK-2023-03-31-2022",
+    "symbol": "SCBK",
+    "period": "2022",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2023-03-31",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://annualreport.cma.or.ke/media/BANKING/Standard%20Chartered%20Bank/documents/2022.pdf",
+    "pdf_sha256": "3899e4b311c12e427006720cc0eb2a275e7c180fb9fb84b3d9a6811d8436e1c7",
+    "metrics": {
+      "eps": {
+        "value": "31.47",
+        "raw_value": "31.47",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2022",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 110,
+            "quote": "Basic and diluted earnings per ordinary share 14 31.47 23.49 32.47 23.32"
+          }
+        ],
+        "prior_period": "2021",
+        "prior_raw_value": "23.49",
+        "prior_value": "23.49"
+      }
+    }
+  },
+  {
+    "id": "SCBK-2025-03-19-2024",
+    "symbol": "SCBK",
+    "period": "2024",
+    "notice_date": "2025-03-19",
+    "ingested_at": "2026-11-24T15:46:07Z",
+    "source": "https://av.sc.com/ke/content/docs/ke-press-release-standard-chartered-fy-2024-results.pdf",
+    "pdf_sha256": "0f2600aaf333c2bdb636a1d25ec6d0fbac2030cc1f40002cfe6dacfd25d0ccb5",
+    "metrics": {
+      "revenue": {
+        "value": "50677000000",
+        "raw_value": "50677",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000000",
+        "period": "2024",
+        "citations": [
+          {
+            "page": 3,
+            "quote": "Total operating income 50,677 41,728 21"
+          }
+        ],
+        "prior_period": "2023",
+        "prior_raw_value": "41728",
+        "prior_value": "41728000000"
+      },
+      "profit_before_tax": {
+        "value": "28208000000",
+        "raw_value": "28208",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000000",
+        "period": "2024",
+        "citations": [
+          {
+            "page": 3,
+            "quote": "Profit before taxation 28,208 19,668 43"
+          }
+        ],
+        "prior_period": "2023",
+        "prior_raw_value": "19668",
+        "prior_value": "19668000000"
+      },
+      "profit_after_tax": {
+        "value": "20060000000",
+        "raw_value": "20060",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000000",
+        "period": "2024",
+        "citations": [
+          {
+            "page": 3,
+            "quote": "Profit after taxation 20,060 13,835 45"
+          }
+        ],
+        "prior_period": "2023",
+        "prior_raw_value": "13835",
+        "prior_value": "13835000000"
+      },
+      "eps": {
+        "value": "52.7",
+        "raw_value": "52.7",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2024",
+        "citations": [
+          {
+            "page": 3,
+            "quote": "Earnings per share (KShs) 52.7 36.2 46"
+          }
+        ],
+        "prior_period": "2023",
+        "prior_raw_value": "36.2",
+        "prior_value": "36.2"
+      },
+      "loans_and_advances": {
+        "value": "151647000000",
+        "raw_value": "151647",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000000",
+        "period": "2024",
+        "citations": [
+          {
+            "page": 3,
+            "quote": "Loans and advances to customers 151,647 163,162 (7)"
+          }
+        ],
+        "prior_period": "2023",
+        "prior_raw_value": "163162",
+        "prior_value": "163162000000"
+      },
+      "customer_deposits": {
+        "value": "295690000000",
+        "raw_value": "295690",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000000",
+        "period": "2024",
+        "citations": [
+          {
+            "page": 3,
+            "quote": "Customer deposits 295,690 342,853 (14)"
+          }
+        ],
+        "prior_period": "2023",
+        "prior_raw_value": "342853",
+        "prior_value": "342853000000"
+      }
+    }
+  },
+  {
+    "id": "SCBK-2025-11-25-unknown",
+    "symbol": "SCBK",
+    "period": "unknown",
+    "notice_date": "2025-11-25",
+    "ingested_at": "2026-11-24T15:46:07Z",
+    "source": "https://av.sc.com/ke/content/docs/ke-sc-financial-results-q3-2025.pdf",
+    "pdf_sha256": "cd48fd0f6ebe45886a5d4aeb284df0db24d7f6ad7616f30dadbd17788aa5d1d6",
+    "metrics": {
+      "revenue": {
+        "value": "32429000000",
+        "raw_value": "32429",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000000",
+        "period": null,
+        "citations": [
+          {
+            "page": 4,
+            "quote": "Total operating income 32,429 39,069 (17)"
+          }
+        ],
+        "prior_period": null,
+        "prior_raw_value": "39069",
+        "prior_value": "39069000000"
+      },
+      "profit_before_tax": {
+        "value": "13204000000",
+        "raw_value": "13204",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000000",
+        "period": null,
+        "citations": [
+          {
+            "page": 4,
+            "quote": "Profit before tax 13,204 22,469 (41)"
+          }
+        ],
+        "prior_period": null,
+        "prior_raw_value": "22469",
+        "prior_value": "22469000000"
+      },
+      "profit_after_tax": {
+        "value": "9786000000",
+        "raw_value": "9786",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000000",
+        "period": null,
+        "citations": [
+          {
+            "page": 4,
+            "quote": "Profit after tax 9,786 15,846 (38)"
+          }
+        ],
+        "prior_period": null,
+        "prior_raw_value": "15846",
+        "prior_value": "15846000000"
+      },
+      "loans_and_advances": {
+        "value": "146395000000",
+        "raw_value": "146395",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000000",
+        "period": null,
+        "citations": [
+          {
+            "page": 4,
+            "quote": "Loans and advances to customers 146,395 151,647 (3)"
+          }
+        ],
+        "prior_period": null,
+        "prior_raw_value": "151647",
+        "prior_value": "151647000000"
+      },
+      "customer_deposits": {
+        "value": "283429000000",
+        "raw_value": "283429",
+        "currency": "KES",
+        "unit": "KES",
+        "scale": "1000000",
+        "period": null,
+        "citations": [
+          {
+            "page": 4,
+            "quote": "Customer deposits 283,429 295,690 (4)"
+          }
+        ],
+        "prior_period": null,
+        "prior_raw_value": "295690",
+        "prior_value": "295690000000"
+      }
+    }
+  },
+  {
+    "id": "SCBK-2026-03-18-2025",
+    "symbol": "SCBK",
+    "period": "2025",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2026-03-18",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.nse.co.ke/wp-content/uploads/Standard-Chartered-Bank-Kenya-Ltd-Consolidated-Company-Financial-Statements-Disclosures-for-the-Period-Ended-31-Mar-2026.pdf",
+    "pdf_sha256": "3b5e7d25352e4a36dc7cd377b65fb77dabdae6106e8fdc5618dc77f87fb7be6a",
+    "metrics": {
+      "eps": {
+        "value": "32.47",
+        "raw_value": "32.47",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2025",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 2,
+            "quote": "18 EARNINGS PER SHARE- BASIC & DILUTED 12.75 32.47 9.36 11.71 32.98 7.76"
+          }
+        ],
+        "prior_period": null,
+        "prior_raw_value": null,
+        "prior_value": null
+      }
+    }
+  },
+  {
+    "id": "SCOM-2022-05-11-2022",
+    "symbol": "SCOM",
+    "period": "2022",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2022-05-11",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://annualreport.cma.or.ke/media/TELECOMMUNICATION%20AND%20TECHNOLOGY/Safaricom%20Ltd/documents/2022.pdf",
+    "pdf_sha256": "a162013a9ab1a6adee53b0ba30b2ce699fa563408cb7c56a5581c4ea3126c30b",
+    "metrics": {
+      "eps": {
+        "value": "1.74",
+        "raw_value": "1.74",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2022",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 192,
+            "quote": "Basic earnings per share (KShs per share) 13 1.74 1.71 1.79 1.70"
+          }
+        ],
+        "prior_period": "2021",
+        "prior_raw_value": "1.71",
+        "prior_value": "1.71"
+      }
+    }
+  },
+  {
+    "id": "SCOM-2023-05-10-2023",
+    "symbol": "SCOM",
+    "period": "2023",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2023-05-10",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://annualreport.cma.or.ke/media/TELECOMMUNICATION%20AND%20TECHNOLOGY/Safaricom%20Ltd/documents/2023.pdf",
+    "pdf_sha256": "666dfc272bc6a75f4cccca28e55f0e6806adfb04058cb08a0b7d05070ff8c6fd",
+    "metrics": {
+      "eps": {
+        "value": "1.55",
+        "raw_value": "1.55",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2023",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 118,
+            "quote": "Basic and diluted earnings per share (EPS)** 1.55 1.74 1.71 1.84 1.56"
+          }
+        ],
+        "prior_period": "2022",
+        "prior_raw_value": "1.74",
+        "prior_value": "1.74"
+      }
+    }
+  },
+  {
+    "id": "SCOM-2025-05-09-2025",
+    "symbol": "SCOM",
+    "period": "2025",
+    "period_type": "annual",
+    "period_months": 12,
+    "notice_date": "2025-05-09",
+    "ingested_at": "2026-12-04T15:15:29Z",
+    "source": "https://www.safaricom.co.ke/annualreport_2025/wp-content/uploads/2025/08/safaricom-financial-statements.pdf",
+    "pdf_sha256": "d30d04c3b15ec6eb2b51886723df6dfbe175acda878fc228007338159355a990",
+    "metrics": {
+      "eps": {
+        "value": "1.70",
+        "raw_value": "1.70",
+        "currency": "KES",
+        "unit": "KES/share",
+        "scale": "1",
+        "period": "2025",
+        "period_type": "annual",
+        "period_months": 12,
+        "eps_basis": "basic",
+        "citations": [
+          {
+            "page": 23,
+            "quote": "Basic earnings per share (KShs per share) 13 1.7 1.6 2.4 2.1"
+          }
+        ],
+        "prior_period": "2024",
+        "prior_raw_value": "1.60",
+        "prior_value": "1.60"
+      }
+    }
+  }
+]

@@ -1,0 +1,446 @@
+{
+  "ABSA": {
+    "symbol": "ABSA",
+    "asset_class": "common_equity",
+    "sector": "Banking",
+    "name": "Absa Bank Kenya PLC"
+  },
+  "ALP": {
+    "symbol": "ALP",
+    "asset_class": "reit",
+    "sector": "Real Estate Investment Trusts",
+    "name": "Africa Logistics Properties Industrial REIT"
+  },
+  "AMAC": {
+    "symbol": "AMAC",
+    "asset_class": "common_equity",
+    "sector": "Manufacturing and Allied",
+    "name": "Africa Mega Agricorp Plc"
+  },
+  "ARM": {
+    "symbol": "ARM",
+    "asset_class": "common_equity",
+    "sector": "Construction and Allied",
+    "name": "ARM Cement Plc"
+  },
+  "BAMB": {
+    "symbol": "BAMB",
+    "asset_class": "common_equity",
+    "sector": "Construction and Allied",
+    "name": "Bamburi Cement Ltd"
+  },
+  "BAT": {
+    "symbol": "BAT",
+    "asset_class": "common_equity",
+    "sector": "Manufacturing and Allied",
+    "name": "British American Tobacco Kenya PLC"
+  },
+  "BKG": {
+    "symbol": "BKG",
+    "asset_class": "common_equity",
+    "sector": "Banking",
+    "name": "BK Group Plc"
+  },
+  "BOC": {
+    "symbol": "BOC",
+    "asset_class": "common_equity",
+    "sector": "Manufacturing and Allied",
+    "name": "BOC Kenya Plc"
+  },
+  "BRIT": {
+    "symbol": "BRIT",
+    "asset_class": "common_equity",
+    "sector": "Insurance",
+    "name": "Britam Holdings Plc"
+  },
+  "CABL": {
+    "symbol": "CABL",
+    "asset_class": "common_equity",
+    "sector": "Construction and Allied",
+    "name": "East African Cables Plc"
+  },
+  "CARB": {
+    "symbol": "CARB",
+    "asset_class": "common_equity",
+    "sector": "Manufacturing and Allied",
+    "name": "Carbacid Investments Plc"
+  },
+  "CGEN": {
+    "symbol": "CGEN",
+    "asset_class": "common_equity",
+    "sector": "Automobiles and Accessories",
+    "name": "Car and General (K) Ltd"
+  },
+  "CIC": {
+    "symbol": "CIC",
+    "asset_class": "common_equity",
+    "sector": "Insurance",
+    "name": "CIC Insurance Group Ltd"
+  },
+  "COOP": {
+    "symbol": "COOP",
+    "asset_class": "common_equity",
+    "sector": "Banking",
+    "name": "Co-operative Bank of Kenya Ltd"
+  },
+  "CRWN": {
+    "symbol": "CRWN",
+    "asset_class": "common_equity",
+    "sector": "Construction and Allied",
+    "name": "Crown Paints Kenya Plc"
+  },
+  "CTUM": {
+    "symbol": "CTUM",
+    "asset_class": "common_equity",
+    "sector": "Investment",
+    "name": "Centum Investment Company Plc"
+  },
+  "DCON": {
+    "symbol": "DCON",
+    "asset_class": "common_equity",
+    "sector": "Commercial and Services",
+    "name": "Deacons (East Africa) Plc"
+  },
+  "DTK": {
+    "symbol": "DTK",
+    "asset_class": "common_equity",
+    "sector": "Banking",
+    "name": "Diamond Trust Bank Kenya Ltd"
+  },
+  "EABL": {
+    "symbol": "EABL",
+    "asset_class": "common_equity",
+    "sector": "Manufacturing and Allied",
+    "name": "East African Breweries PLC"
+  },
+  "EGAD": {
+    "symbol": "EGAD",
+    "asset_class": "common_equity",
+    "sector": "Agricultural",
+    "name": "Eaagads Ltd"
+  },
+  "EQTY": {
+    "symbol": "EQTY",
+    "asset_class": "common_equity",
+    "sector": "Banking",
+    "name": "Equity Group Holdings PLC"
+  },
+  "EVRD": {
+    "symbol": "EVRD",
+    "asset_class": "common_equity",
+    "sector": "Commercial and Services",
+    "name": "Eveready East Africa Ltd"
+  },
+  "FMLY": {
+    "symbol": "FMLY",
+    "asset_class": "common_equity",
+    "sector": "Banking",
+    "name": "Family Bank Limited"
+  },
+  "FTGH": {
+    "symbol": "FTGH",
+    "asset_class": "common_equity",
+    "sector": "Manufacturing and Allied",
+    "name": "Flame Tree Group Holdings Ltd"
+  },
+  "GLD": {
+    "symbol": "GLD",
+    "asset_class": "etf",
+    "sector": "Exchange Traded Funds",
+    "name": "ABSA NewGold ETF"
+  },
+  "HAFR": {
+    "symbol": "HAFR",
+    "asset_class": "common_equity",
+    "sector": "Investment",
+    "name": "Home Afrika Ltd"
+  },
+  "HBE": {
+    "symbol": "HBE",
+    "asset_class": "common_equity",
+    "sector": "Commercial and Services",
+    "name": "Homeboyz Entertainment Plc"
+  },
+  "HFCK": {
+    "symbol": "HFCK",
+    "asset_class": "common_equity",
+    "sector": "Banking",
+    "name": "HF Group Ltd"
+  },
+  "HFCK-R": {
+    "symbol": "HFCK-R",
+    "asset_class": "rights",
+    "sector": "Banking",
+    "name": "HF Group Plc Nil-Paid Rights"
+  },
+  "IMH": {
+    "symbol": "IMH",
+    "asset_class": "common_equity",
+    "sector": "Banking",
+    "name": "I&M Group PLC"
+  },
+  "JUB": {
+    "symbol": "JUB",
+    "asset_class": "common_equity",
+    "sector": "Insurance",
+    "name": "Jubilee Holdings Ltd"
+  },
+  "KAPC": {
+    "symbol": "KAPC",
+    "asset_class": "common_equity",
+    "sector": "Agricultural",
+    "name": "Kapchorua Tea Kenya Plc"
+  },
+  "KCB": {
+    "symbol": "KCB",
+    "asset_class": "common_equity",
+    "sector": "Banking",
+    "name": "KCB Group PLC"
+  },
+  "KEGN": {
+    "symbol": "KEGN",
+    "asset_class": "common_equity",
+    "sector": "Energy and Petroleum",
+    "name": "Kenya Electricity Generating Co PLC"
+  },
+  "KNRE": {
+    "symbol": "KNRE",
+    "asset_class": "common_equity",
+    "sector": "Insurance",
+    "name": "Kenya Re-Insurance Corporation Ltd"
+  },
+  "KPC": {
+    "symbol": "KPC",
+    "asset_class": "common_equity",
+    "sector": "Energy and Petroleum",
+    "name": "Kenya Pipeline Company Plc"
+  },
+  "KPLC": {
+    "symbol": "KPLC",
+    "asset_class": "common_equity",
+    "sector": "Energy and Petroleum",
+    "name": "Kenya Power & Lighting Co PLC"
+  },
+  "KPLC-P4": {
+    "symbol": "KPLC-P4",
+    "asset_class": "preference",
+    "sector": "Energy and Petroleum",
+    "name": "Kenya Power 4% Cumulative Preference"
+  },
+  "KPLC-P7": {
+    "symbol": "KPLC-P7",
+    "asset_class": "preference",
+    "sector": "Energy and Petroleum",
+    "name": "Kenya Power 7% Cumulative Preference"
+  },
+  "KQ": {
+    "symbol": "KQ",
+    "asset_class": "common_equity",
+    "sector": "Commercial and Services",
+    "name": "Kenya Airways Plc"
+  },
+  "KUKZ": {
+    "symbol": "KUKZ",
+    "asset_class": "common_equity",
+    "sector": "Agricultural",
+    "name": "Kakuzi Plc"
+  },
+  "KURV": {
+    "symbol": "KURV",
+    "asset_class": "common_equity",
+    "sector": "Investment",
+    "name": "Kurwitu Ventures Ltd"
+  },
+  "LAPR": {
+    "symbol": "LAPR",
+    "asset_class": "reit",
+    "sector": "Real Estate Investment Trusts",
+    "name": "Laptrust Imara Income-REIT"
+  },
+  "LBTY": {
+    "symbol": "LBTY",
+    "asset_class": "common_equity",
+    "sector": "Insurance",
+    "name": "Liberty Kenya Holdings Ltd"
+  },
+  "LIMT": {
+    "symbol": "LIMT",
+    "asset_class": "common_equity",
+    "sector": "Agricultural",
+    "name": "Limuru Tea Plc"
+  },
+  "LKL": {
+    "symbol": "LKL",
+    "asset_class": "common_equity",
+    "sector": "Commercial and Services",
+    "name": "Longhorn Publishers Plc"
+  },
+  "MSC": {
+    "symbol": "MSC",
+    "asset_class": "common_equity",
+    "sector": "Manufacturing and Allied",
+    "name": "Mumias Sugar Company Ltd"
+  },
+  "NBK": {
+    "symbol": "NBK",
+    "asset_class": "common_equity",
+    "sector": "Banking",
+    "name": "National Bank of Kenya Ltd"
+  },
+  "NBV": {
+    "symbol": "NBV",
+    "asset_class": "common_equity",
+    "sector": "Commercial and Services",
+    "name": "Nairobi Business Ventures Ltd"
+  },
+  "NCBA": {
+    "symbol": "NCBA",
+    "asset_class": "common_equity",
+    "sector": "Banking",
+    "name": "NCBA Group PLC"
+  },
+  "NMG": {
+    "symbol": "NMG",
+    "asset_class": "common_equity",
+    "sector": "Commercial and Services",
+    "name": "Nation Media Group Plc"
+  },
+  "NSE": {
+    "symbol": "NSE",
+    "asset_class": "common_equity",
+    "sector": "Investment Services",
+    "name": "Nairobi Securities Exchange Plc"
+  },
+  "OCH": {
+    "symbol": "OCH",
+    "asset_class": "common_equity",
+    "sector": "Investment",
+    "name": "Olympia Capital Holdings Ltd"
+  },
+  "ORCH": {
+    "symbol": "ORCH",
+    "asset_class": "common_equity",
+    "sector": "Manufacturing and Allied",
+    "name": "Kenya Orchards Ltd"
+  },
+  "PORT": {
+    "symbol": "PORT",
+    "asset_class": "common_equity",
+    "sector": "Construction and Allied",
+    "name": "East African Portland Cement Ltd"
+  },
+  "SASN": {
+    "symbol": "SASN",
+    "asset_class": "common_equity",
+    "sector": "Agricultural",
+    "name": "Sasini Plc"
+  },
+  "SBIC": {
+    "symbol": "SBIC",
+    "asset_class": "common_equity",
+    "sector": "Banking",
+    "name": "Stanbic Holdings Plc"
+  },
+  "SCAN": {
+    "symbol": "SCAN",
+    "asset_class": "common_equity",
+    "sector": "Commercial and Services",
+    "name": "WPP ScanGroup Plc"
+  },
+  "SCBK": {
+    "symbol": "SCBK",
+    "asset_class": "common_equity",
+    "sector": "Banking",
+    "name": "Standard Chartered Bank Kenya Ltd"
+  },
+  "SCOM": {
+    "symbol": "SCOM",
+    "asset_class": "common_equity",
+    "sector": "Telecommunication",
+    "name": "Safaricom PLC"
+  },
+  "SGL": {
+    "symbol": "SGL",
+    "asset_class": "common_equity",
+    "sector": "Commercial and Services",
+    "name": "Standard Group Plc"
+  },
+  "SKL": {
+    "symbol": "SKL",
+    "asset_class": "common_equity",
+    "sector": "Manufacturing and Allied",
+    "name": "Shri Krishana Overseas Plc"
+  },
+  "SLAM": {
+    "symbol": "SLAM",
+    "asset_class": "common_equity",
+    "sector": "Insurance",
+    "name": "Sanlam Kenya Plc"
+  },
+  "SMER": {
+    "symbol": "SMER",
+    "asset_class": "common_equity",
+    "sector": "Commercial and Services",
+    "name": "Sameer Africa Plc"
+  },
+  "SMWF": {
+    "symbol": "SMWF",
+    "asset_class": "etf",
+    "sector": "Exchange Traded Funds",
+    "name": "Satrix MSCI World Feeder ETF"
+  },
+  "TCL": {
+    "symbol": "TCL",
+    "asset_class": "common_equity",
+    "sector": "Investment",
+    "name": "Trans-Century Plc"
+  },
+  "TOTL": {
+    "symbol": "TOTL",
+    "asset_class": "common_equity",
+    "sector": "Energy and Petroleum",
+    "name": "TotalEnergies Marketing Kenya Plc"
+  },
+  "TPSE": {
+    "symbol": "TPSE",
+    "asset_class": "common_equity",
+    "sector": "Commercial and Services",
+    "name": "TPS Eastern Africa (Serena) Ltd"
+  },
+  "TRFC": {
+    "symbol": "TRFC",
+    "asset_class": "common_equity",
+    "sector": "Investment",
+    "name": "Two Rivers Internat'l Finance & Innov..."
+  },
+  "UCHM": {
+    "symbol": "UCHM",
+    "asset_class": "common_equity",
+    "sector": "Commercial and Services",
+    "name": "Uchumi Supermarket Plc"
+  },
+  "UMME": {
+    "symbol": "UMME",
+    "asset_class": "common_equity",
+    "sector": "Energy and Petroleum",
+    "name": "Umeme Ltd"
+  },
+  "UNGA": {
+    "symbol": "UNGA",
+    "asset_class": "common_equity",
+    "sector": "Manufacturing and Allied",
+    "name": "Unga Group Ltd"
+  },
+  "WTK": {
+    "symbol": "WTK",
+    "asset_class": "common_equity",
+    "sector": "Agricultural",
+    "name": "Williamson Tea Kenya Plc"
+  },
+  "XPRS": {
+    "symbol": "XPRS",
+    "asset_class": "common_equity",
+    "sector": "Commercial and Services",
+    "name": "Express Kenya Plc"
+  }
+}

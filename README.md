@@ -126,8 +126,18 @@ The [example study](examples/kes-portfolio.json) pre-funds two books in KES and 
 Evaluate strictly point-in-time cross-sectional factors (`momentum_20d`, `momentum_60d`, `liquidity_adv20`, `dividend_yield`, `earnings_yield`) with Spearman Rank-IC, IC-IR, hit rate, and quantile spreads across a multi-ticker NSE universe:
 
 ```sh
-python3 -m asof factors --universe ./local-data/universe --catalog ./local-data/catalog --horizons 1,5,20 --min-adv 100000
+python3 -m asof factors --universe ./local-data/universe --catalog ./data/nse-catalog --horizons 1,5,20 --min-adv 500000
 ```
+
+### Reproducing the 2023–2026 NSE empirical study from a clean clone
+
+The repository commits the audited factual corporate-action & financials catalog ([`data/nse-catalog/`](data/nse-catalog/)), the CBK 91-day Treasury Bill schedule ([`docs/cbk-91d-tbill-rates.csv`](docs/cbk-91d-tbill-rates.csv)), and the 74-listing SHA-256 universe lockfile ([`docs/reproducibility/nse-universe-2023-2026.lock.json`](docs/reproducibility/nse-universe-2023-2026.lock.json)). Any reviewer can sync raw EOD bars, verify SHA-256 lockfile integrity, and reproduce [`docs/nse-empirical-study-2023-2026.md`](docs/nse-empirical-study-2023-2026.md) in one command:
+
+```sh
+python3 -m asof reproduce-study --workspace ./repro-universe --out-md ./repro-study.md --out-json ./repro-study.json
+```
+
+See [Independent Study Reproduction Guide](docs/reproducibility/README.md), [Research Methods Freeze (`v0.8.2`)](docs/methods-freeze-v0.8.md), and the hash-pinned 2027 confirmatory holdout ([`docs/preregistration/`](docs/preregistration/README.md)).
 
 Launch the local, paper-only web workstation (pure Python stdlib, loopback-only by default) with **Filing Workbench**, **As-Of Explorer**, **Multi-Ticker Market & Liquidity Board**, and **Paper Risk Lab**:
 

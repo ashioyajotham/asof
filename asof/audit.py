@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 
 from .dividends import load_corpus
-from .factors import load_universe
+from .factors import infer_asset_class, load_catalog_splits, load_instrument_meta, load_universe
 from .financials import infer_period_meta, load_financials
 
 
@@ -101,6 +101,13 @@ def _audit_catalog(catalog_dir):
             "eps_annual_12m_records": eps_annual,
             "eps_non_annual_excluded": eps_non_annual,
         }
+    if (root / "splits.json").exists():
+        sp = json.loads((root / "splits.json").read_text(encoding="utf-8"))
+        out["splits"] = {"records_total": len(sp), "symbols": sorted({r["symbol"] for r in sp})}
+    if (root / "instruments.json").exists():
+        inst = json.loads((root / "instruments.json").read_text(encoding="utf-8"))
+        by_cls = Counter(v.get("asset_class", "unknown") for v in inst.values())
+        out["instruments"] = {"total": len(inst), "by_asset_class": dict(sorted(by_cls.items()))}
     return out
 
 
@@ -109,6 +116,8 @@ def audit_universe(universe_dir, *, catalog_dir=None, discontinuity_threshold=0.
     root = Path(universe_dir)
     universe = load_universe(root)
     digest = universe_digest(root)
+    instruments = load_instrument_meta(catalog_dir)
+    splits_by_sym = load_catalog_splits(catalog_dir, universe=universe)
 
     # 1. Infer exchange trading calendar: sessions observed across >= min(5, len(universe)) listings.
     session_counts = Counter()
@@ -130,8 +139,14 @@ def audit_universe(universe_dir, *, catalog_dir=None, discontinuity_threshold=0.
     missing_session_tickers = []
     zero_volume_bars = 0
     total_bars = 0
+    asset_classes = Counter()
+    non_common_symbols = []
 
     for sym, ds in sorted(universe.items()):
+        aclass = infer_asset_class(sym, ds.meta, instruments)
+        asset_classes[aclass] += 1
+        if aclass != "common_equity":
+            non_common_symbols.append({"symbol": sym, "asset_class": aclass})
         bars = ds.bars
         total_bars += len(bars)
         first_s, last_s = bars[0].session, bars[-1].session
@@ -159,12 +174,8 @@ def audit_universe(universe_dir, *, catalog_dir=None, discontinuity_threshold=0.
                 "sample_missing": missing[:5],
             })
 
-        # Split ex-dates recorded in dataset documents.
-        known_split_days = {
-            doc["split"]["ex_date"]
-            for doc in ds.documents
-            if "split" in doc and doc["split"].get("status") == "approved"
-        }
+        # Split ex-dates recorded in dataset documents or catalog splits.json.
+        known_split_days = {sp["ex_date"] for sp in splits_by_sym.get(sym, ())}
 
         for i, bar in enumerate(bars):
             if bar.volume <= 0:
@@ -179,10 +190,12 @@ def audit_universe(universe_dir, *, catalog_dir=None, discontinuity_threshold=0.
             if abs(ret) >= discontinuity_threshold and bar.session not in known_split_days:
                 discontinuities.append({
                     "symbol": sym,
+                    "asset_class": aclass,
                     "session": bar.session,
                     "prev_session": bars[i - 1].session,
                     "prev_close": format(bars[i - 1].close, "f"),
                     "close": format(bar.close, "f"),
+                    "volume": format(bar.volume, "f"),
                     "pct_change": round(ret * 100.0, 2),
                     "has_recorded_split": False,
                 })
@@ -202,10 +215,15 @@ def audit_universe(universe_dir, *, catalog_dir=None, discontinuity_threshold=0.
     discontinuities.sort(key=lambda item: (-abs(item["pct_change"]), item["symbol"], item["session"]))
     missing_session_tickers.sort(key=lambda item: (-item["missing_count"], item["symbol"]))
 
+    common_discs = [d for d in discontinuities if d["asset_class"] == "common_equity"]
+
     return {
         "universe": str(root),
         "universe_sha256": digest,
         "tickers_total": len(universe),
+        "common_equities_count": asset_classes.get("common_equity", 0),
+        "non_common_instruments": non_common_symbols,
+        "by_asset_class": dict(sorted(asset_classes.items())),
         "bars_total": total_bars,
         "zero_volume_bars": zero_volume_bars,
         "zero_volume_pct": round((zero_volume_bars / total_bars) * 100.0, 2) if total_bars else 0.0,
@@ -225,6 +243,7 @@ def audit_universe(universe_dir, *, catalog_dir=None, discontinuity_threshold=0.
         "discontinuities": {
             "threshold_pct": round(discontinuity_threshold * 100.0, 1),
             "unexplained_count": len(discontinuities),
+            "common_equity_unexplained_count": len(common_discs),
             "top_events": discontinuities[:25],
         },
         "reconciliation": _audit_reconciliation(root),

@@ -144,12 +144,16 @@ def get_parser():
     bench.add_argument("--max-calls", type=int, help="maximum hosted model requests")
     basket = commands.add_parser("portfolio", help="aggregate separately funded listings in a base currency")
     basket.add_argument("--spec", type=Path, required=True)
+    from .risk import KENYA_TAX_PROFILES
+    tax_choices = tuple(KENYA_TAX_PROFILES)
     fac = commands.add_parser("factors", help="evaluate cross-sectional point-in-time factors (Rank-IC and spreads)")
     fac.add_argument("--universe", type=Path, help="multi-ticker universe directory (default: configured paths.universe)")
     fac.add_argument("--catalog", type=Path, help="optional local dividend/financials catalog directory")
     fac.add_argument("--horizons", default="1,5,20", help="comma-separated forward session horizons")
     fac.add_argument("--min-adv", type=float, default=0.0, help="minimum 20-day KES turnover filter")
     fac.add_argument("--blend", help="optional composite factor blend, e.g. 'dividend_yield:0.5,momentum_20d:-0.5'")
+    fac.add_argument("--include-non-common", action="store_true",
+                     help="include ETFs, REITs, preference shares, and rights alongside common equities")
     fbt = commands.add_parser("factor-backtest", help="run a point-in-time cross-sectional factor portfolio backtest")
     fbt.add_argument("--universe", type=Path, help="multi-ticker universe directory (default: configured paths.universe)")
     fbt.add_argument("--catalog", type=Path, help="optional local dividend/financials catalog directory")
@@ -164,6 +168,8 @@ def get_parser():
     fbt.add_argument("--rank-buffer", type=int, default=0,
                      help="keep existing holdings while ranked within top_n + rank_buffer (turnover control)")
     fbt.add_argument("--min-adv", type=float, default=0.0, help="minimum 20-day KES turnover filter")
+    fbt.add_argument("--include-non-common", action="store_true",
+                     help="include ETFs, REITs, preference shares, and rights alongside common equities")
     fbt.add_argument("--cash", type=number, default=Decimal("1000000"))
     fbt.add_argument("--fee-bps", type=number, default=Decimal("10"))
     fbt.add_argument("--slippage-bps", type=number, default=Decimal("5"))
@@ -172,15 +178,20 @@ def get_parser():
     fbt.add_argument("--max-sector-weight", type=number, help="optional maximum aggregate weight per sector, e.g. 0.40")
     fbt.add_argument("--dividend-mode", choices=("strict", "scenario"), default="strict",
                      help="strict requires verified ex/record dates; scenario allows notice-date fallback")
-    fbt.add_argument("--ex-lag-sessions", type=int, default=1,
-                     help="trading sessions before record_date used as ex-date when ex_date is absent (default: 1)")
-    fbt.add_argument("--wht-pct", type=number, default=Decimal("5"), help="dividend withholding tax percent (default: 5)")
+    fbt.add_argument("--record-date-convention", choices=("nse_books_closure", "settled_register"),
+                     default="nse_books_closure",
+                     help="nse_books_closure treats record_date as last cum-dividend session (cd); settled_register uses T-2")
+    fbt.add_argument("--ex-lag-sessions", type=int, default=None,
+                     help="optional explicit trading-session lag before record_date (overrides --record-date-convention)")
+    fbt.add_argument("--tax-profile", choices=tax_choices, default="resident_individual",
+                     help="Kenyan statutory investor tax profile under Cap. 470 (default: resident_individual)")
+    fbt.add_argument("--wht-pct", type=number, default=None, help="optional dividend WHT override percent")
     fbt.add_argument("--no-dividends", action="store_true", help="disable catalog cash dividend crediting (price-only)")
     fbt.add_argument("--risk-free-rate", type=float, default=0.0,
                      help="annualized risk-free rate for excess Sharpe/Sortino (e.g. 0.12 for 12%% KES T-Bills)")
     fbt.add_argument("--rf-schedule", type=Path, help="optional dated risk-free rate CSV/JSON (date,annual_rate)")
-    fbt.add_argument("--rf-wht-pct", type=float, default=15.0,
-                     help="withholding tax on risk-free interest, percent (default: 15, Kenyan T-Bill final tax)")
+    fbt.add_argument("--rf-wht-pct", type=float, default=None,
+                     help="optional risk-free tax override percent (default: governed by --tax-profile)")
     fbt.add_argument("--start", help="optional inclusive start session (YYYY-MM-DD)")
     fbt.add_argument("--end", help="optional inclusive end session (YYYY-MM-DD)")
     ua = commands.add_parser("universe-audit", help="audit exchange calendar, survivorship, split discontinuities, and catalog hygiene")
@@ -194,12 +205,39 @@ def get_parser():
     st.add_argument("--split-date", default="2025-01-01", help="in-sample / out-of-sample split date (YYYY-MM-DD)")
     st.add_argument("--min-adv", type=float, default=500000.0, help="primary 20D KES ADV filter (default: 500000)")
     st.add_argument("--blend", default="dividend_yield:0.5,momentum_20d:-0.5", help="composite factor blend spec")
+    st.add_argument("--include-non-common", action="store_true",
+                    help="include ETFs, REITs, preference shares, and rights alongside common equities")
+    st.add_argument("--record-date-convention", choices=("nse_books_closure", "settled_register"),
+                    default="nse_books_closure")
+    st.add_argument("--tax-profile", choices=tax_choices, default="resident_individual",
+                    help="Kenyan statutory investor tax profile under Cap. 470 (default: resident_individual)")
     st.add_argument("--risk-free-rate", type=float, default=0.0, help="constant annualized risk-free rate (if no --rf-schedule)")
     st.add_argument("--rf-schedule", type=Path, help="dated risk-free rate CSV/JSON (date,annual_rate)")
-    st.add_argument("--rf-wht-pct", type=float, default=15.0,
-                    help="withholding tax on risk-free interest, percent (default: 15, Kenyan T-Bill final tax)")
+    st.add_argument("--rf-wht-pct", type=float, default=None,
+                    help="optional risk-free tax override percent (default: governed by --tax-profile)")
     st.add_argument("--out-md", type=Path, help="optional path to write publication-grade Markdown study report")
     st.add_argument("--out-json", type=Path, help="optional path to write full JSON study artifact")
+    rep_cmd = commands.add_parser("reproduce-study",
+                                  help="sync/verify NSE universe against committed lockfile and reproduce empirical study")
+    rep_cmd.add_argument("--workspace", type=Path, required=True,
+                         help="target or existing local NSE universe directory")
+    rep_cmd.add_argument("--lock", type=Path, default=Path("docs/reproducibility/nse-universe-2023-2026.lock.json"),
+                         help="committed universe lockfile JSON")
+    rep_cmd.add_argument("--catalog", type=Path, default=Path("data/nse-catalog"),
+                         help="audited factual corporate-action & financials catalog (default: data/nse-catalog)")
+    rep_cmd.add_argument("--rf-schedule", type=Path, default=Path("docs/cbk-91d-tbill-rates.csv"),
+                         help="CBK 91-day T-Bill schedule CSV")
+    rep_cmd.add_argument("--provider", choices=("stockanalysis", "eodhd", "csv-url"), default="stockanalysis",
+                         help="EOD provider when syncing from a clean clone (default: stockanalysis)")
+    rep_cmd.add_argument("--api-key", help="optional API key when --provider eodhd")
+    rep_cmd.add_argument("--url", dest="csv_url", help="optional CSV URL when --provider csv-url")
+    rep_cmd.add_argument("--tax-profile", choices=tax_choices, default="resident_individual")
+    rep_cmd.add_argument("--verify-only", action="store_true",
+                         help="verify --workspace and --catalog SHA-256s against --lock without syncing or running study")
+    rep_cmd.add_argument("--write-lock", type=Path,
+                         help="maintainer mode: write deterministic lockfile from --workspace to path and exit")
+    rep_cmd.add_argument("--out-md", type=Path, help="optional path to write reproduced Markdown study report")
+    rep_cmd.add_argument("--out-json", type=Path, help="optional path to write reproduced JSON study artifact")
     pr = commands.add_parser("prereg", help="evaluate a hash-pinned pre-registered holdout spec (confirmatory tests only)")
     pr.add_argument("--spec", type=Path, required=True, help="frozen pre-registration JSON spec")
     pr.add_argument("--universe", type=Path, help="multi-ticker universe directory (default: configured paths.universe)")
@@ -393,8 +431,10 @@ def run(args):
         horizons = tuple(int(h.strip()) for h in args.horizons.split(",") if h.strip())
         if not horizons or any(h <= 0 for h in horizons):
             raise ValueError("horizons must be positive integers")
-        return evaluate_factors(load_universe(uni), catalog_dir=cat,
-                                horizons=horizons, min_adv=args.min_adv, blend=args.blend)
+        return evaluate_factors(
+            load_universe(uni), catalog_dir=cat, horizons=horizons,
+            min_adv=args.min_adv, blend=args.blend, common_equity_only=not args.include_non_common,
+        )
     if args.command == "factor-backtest":
         from .factor_backtest import FactorBacktestConfig, backtest_factor
         from .factors import load_universe
@@ -405,12 +445,13 @@ def run(args):
         cfg = FactorBacktestConfig(
             factor=args.factor, factor_blend=args.factor_blend, direction=args.direction,
             top_n=args.top_n, weighting=args.weighting, rebalance=args.rebalance, rank_buffer=args.rank_buffer,
-            min_adv=args.min_adv,
+            min_adv=args.min_adv, common_equity_only=not args.include_non_common,
             cash=args.cash, fee_bps=args.fee_bps, slippage_bps=args.slippage_bps,
             participation=args.participation, max_weight=args.max_weight,
             max_sector_weight=args.max_sector_weight,
             include_dividends=not args.no_dividends, dividend_mode=args.dividend_mode,
-            ex_lag_sessions=args.ex_lag_sessions, wht_pct=args.wht_pct,
+            record_date_convention=args.record_date_convention,
+            ex_lag_sessions=args.ex_lag_sessions, tax_profile=args.tax_profile, wht_pct=args.wht_pct,
             risk_free_rate=args.risk_free_rate, rf_schedule=rf_sched, rf_wht_pct=args.rf_wht_pct,
             start=args.start, end=args.end,
         )
@@ -429,8 +470,10 @@ def run(args):
         rf_src = str(args.rf_schedule) if args.rf_schedule else None
         report = run_empirical_study(
             uni, catalog_dir=cat, split_date=args.split_date, min_adv=args.min_adv,
-            blend=args.blend, risk_free_rate=args.risk_free_rate, rf_schedule=rf_sched, rf_source=rf_src,
-            rf_wht_pct=args.rf_wht_pct,
+            blend=args.blend, tax_profile=args.tax_profile,
+            risk_free_rate=args.risk_free_rate, rf_schedule=rf_sched, rf_source=rf_src,
+            rf_wht_pct=args.rf_wht_pct, common_equity_only=not args.include_non_common,
+            record_date_convention=args.record_date_convention,
         )
         if args.out_md:
             args.out_md.parent.mkdir(parents=True, exist_ok=True)
@@ -439,6 +482,28 @@ def run(args):
             args.out_json.parent.mkdir(parents=True, exist_ok=True)
             args.out_json.write_text(json.dumps(report, default=encode, sort_keys=True, indent=2) + "\n", encoding="utf-8")
         return report
+    if args.command == "reproduce-study":
+        from .reproduce import build_universe_lock, reproduce_nse_study
+        if args.write_lock:
+            lock_obj = build_universe_lock(args.workspace, catalog_dir=args.catalog)
+            args.write_lock.parent.mkdir(parents=True, exist_ok=True)
+            args.write_lock.write_text(json.dumps(lock_obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            return {"written_lock": str(args.write_lock), "tickers_total": lock_obj["tickers_total"],
+                    "bars_total": lock_obj["bars_total"], "canonical_bars_sha256": lock_obj["canonical_bars_sha256"]}
+        return reproduce_nse_study(
+            args.workspace,
+            lock_path=args.lock,
+            catalog_dir=args.catalog,
+            rf_schedule_path=args.rf_schedule,
+            provider=args.provider,
+            api_key=args.api_key or cfg_vals["eod.eodhd_api_key"] or None,
+            csv_url=args.csv_url or cfg_vals["eod.csv_url"] or None,
+            tax_profile=args.tax_profile,
+            verify_only=args.verify_only,
+            out_md=args.out_md,
+            out_json=args.out_json,
+            encode_fn=encode,
+        )
     if args.command == "prereg":
         from .prereg import evaluate_preregistration
         from .risk import load_rf_schedule

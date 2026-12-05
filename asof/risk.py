@@ -4,8 +4,74 @@ import csv
 import json
 from bisect import bisect_right
 from datetime import date
+from decimal import Decimal
 from math import erfc, isfinite, sqrt
 from pathlib import Path
+
+KENYA_TAX_PROFILES = {
+    "resident_individual": {
+        "dividend_wht_pct": Decimal("5"),
+        "rf_tax_pct": 15.0,
+        "cgt_pct": Decimal("0"),
+        "statute": (
+            "Income Tax Act (Cap. 470) s. 35(1), s. 35(5), 3rd Sched. Head B & 8th Sched.: "
+            "5% final WHT on listed dividends (<12.5% stake), 15% final WHT on CBK T-Bill discount/interest, "
+            "0% CGT on CMA-licensed exchange share transfers."
+        ),
+    },
+    "resident_corporate": {
+        "dividend_wht_pct": Decimal("5"),
+        "rf_tax_pct": 30.0,
+        "cgt_pct": Decimal("0"),
+        "statute": (
+            "Income Tax Act (Cap. 470) s. 7(2), s. 35(5), s. 39 & 3rd Sched.: "
+            "5% final WHT on portfolio dividends (<12.5% voting power); 15% WHT on CBK T-Bill interest is NOT "
+            "final for companies and is credited against 30% corporate income tax; capital-account listed share "
+            "transfers exempt under 8th Sched. (s. 3(2)(a)(i) trading-stock caveat applies if dealing as trader)."
+        ),
+    },
+    "tax_exempt_fund": {
+        "dividend_wht_pct": Decimal("0"),
+        "rf_tax_pct": 0.0,
+        "cgt_pct": Decimal("0"),
+        "statute": (
+            "Income Tax Act (Cap. 470) s. 20(1)(a) & 1st Sched.: "
+            "CMA-registered Collective Investment Schemes and RBA-registered pension funds exempt from income tax."
+        ),
+    },
+    "non_resident": {
+        "dividend_wht_pct": Decimal("15"),
+        "rf_tax_pct": 15.0,
+        "cgt_pct": Decimal("0"),
+        "statute": (
+            "Income Tax Act (Cap. 470) s. 35(1) & 3rd Sched. Head B (non-DTA baseline): "
+            "15% WHT on listed dividends, 15% final WHT on CBK T-Bill interest, 0% CGT on listed share transfers."
+        ),
+    },
+    "gross": {
+        "dividend_wht_pct": Decimal("0"),
+        "rf_tax_pct": 0.0,
+        "cgt_pct": Decimal("0"),
+        "statute": "Pre-tax gross return reference (0% dividend WHT, 0% risk-free tax).",
+    },
+}
+
+
+def resolve_tax_profile(profile="resident_individual", *, wht_pct=None, rf_wht_pct=None):
+    """Resolve statutory Kenyan tax rates for an investor class with optional explicit overrides."""
+    if profile not in KENYA_TAX_PROFILES:
+        raise ValueError(f"unknown tax_profile {profile!r}; expected one of {', '.join(KENYA_TAX_PROFILES)}")
+    spec = KENYA_TAX_PROFILES[profile]
+    eff_div = Decimal(str(wht_pct)) if wht_pct is not None else spec["dividend_wht_pct"]
+    eff_rf = float(rf_wht_pct) if rf_wht_pct is not None else float(spec["rf_tax_pct"])
+    return {
+        "tax_profile": profile,
+        "dividend_wht_pct": eff_div,
+        "rf_wht_pct": eff_rf,
+        "cgt_pct": spec["cgt_pct"],
+        "statute": spec["statute"],
+        "overridden": (eff_div != spec["dividend_wht_pct"]) or (eff_rf != float(spec["rf_tax_pct"])),
+    }
 
 
 def exposures(values, nav):

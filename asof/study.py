@@ -1,58 +1,148 @@
 """Reproducible empirical NSE factor study runner (Newey-West HAC, BH-FDR, IS/OOS, cost & liquidity sweeps)."""
 
+from collections import defaultdict
+from datetime import date, timedelta
 from decimal import Decimal
 from math import isfinite, sqrt
 
 from .audit import audit_universe
-from .factor_backtest import FactorBacktestConfig, backtest_factor
+from .factor_backtest import (
+    FactorBacktestConfig,
+    _load_catalog_dividend_revisions,
+    _nse_ex_date_after_books_closure,
+    backtest_factor,
+)
 from .factors import (
     FACTOR_NAMES,
+    _split_multiplier_between,
     compute_composite_scores,
     compute_factor_panel,
+    load_catalog_splits,
     load_universe,
     parse_factor_blend,
     spearman_rank_ic,
 )
-from .risk import benjamini_hochberg_fdr, newey_west_tstat, sharpe_ratio, sortino_ratio
+from .risk import (
+    benjamini_hochberg_fdr,
+    newey_west_tstat,
+    period_rf_series,
+    resolve_tax_profile,
+    sharpe_ratio,
+    sortino_ratio,
+)
 
 
-def _ic_inputs(universe, catalog_dir, *, min_adv, require_trade=False, blend=None):
-    """Build factor panel, close/volume series, and optional composite scores for Rank-IC evaluation."""
+def _fval(field):
+    return field.get("value") if isinstance(field, dict) else field
+
+
+def _build_ic_dividend_revisions(universe, catalog_dir, all_sessions):
+    """Build per-symbol chronological dividend disclosure timelines for point-in-time total-return Rank-IC."""
+    by_sym = defaultdict(list)
+    for sym, ds in universe.items():
+        s_up = sym.upper()
+        for idx, doc in enumerate(ds.documents):
+            if "dividend" not in doc:
+                continue
+            ev = doc["dividend"]
+            avail_day = doc["available_at"].date().isoformat()
+            ex_d = _fval(ev.get("ex_date"))
+            rec_d = _fval(ev.get("record_date"))
+            ex_sess = ex_d or (_nse_ex_date_after_books_closure(all_sessions, rec_d) if rec_d else None)
+            by_sym[s_up].append((
+                avail_day, f"doc:{idx}", str(_fval(ev.get("id")) or idx),
+                _fval(ev.get("status")), ex_sess, float(_fval(ev.get("amount")) or 0.0),
+            ))
+    for avail_day, notice_day, doc_id, event_id, sym, fields in _load_catalog_dividend_revisions(catalog_dir):
+        ex_d = _fval(fields.get("ex_date"))
+        rec_d = _fval(fields.get("record_date"))
+        ex_sess = ex_d or (_nse_ex_date_after_books_closure(all_sessions, rec_d) if rec_d else None)
+        by_sym[sym].append((
+            avail_day, f"{notice_day}:{doc_id}", str(event_id or doc_id),
+            _fval(fields.get("status")), ex_sess, float(_fval(fields.get("amount")) or 0.0),
+        ))
+    for sym in by_sym:
+        by_sym[sym].sort(key=lambda r: (r[0], r[1]))
+    return dict(by_sym)
+
+
+def _accrued_net_dividends_between(revs, splits, entry_sess, exit_sess, exit_time, wht_rate):
+    """Point-in-time net cash dividends per entry share whose ex-session falls in (entry_sess, exit_sess]."""
+    if not revs or entry_sess >= exit_sess:
+        return 0.0
+    state = {}
+    for avail_day, _, event_id, status, ex_sess, gross in revs:
+        if avail_day > exit_sess:
+            break
+        state[event_id] = (status, ex_sess, gross)
+    total = 0.0
+    for status, ex_sess, gross in state.values():
+        if status not in ("approved", "paid") or not ex_sess or gross <= 0.0:
+            continue
+        if entry_sess < ex_sess <= exit_sess:
+            prev_day = (date.fromisoformat(ex_sess) - timedelta(days=1)).isoformat()
+            mult = _split_multiplier_between(splits, entry_sess, prev_day, exit_time)
+            total += gross * (1.0 - wht_rate) * mult
+    return total
+
+
+def _ic_inputs(universe, catalog_dir, *, min_adv, require_trade=False, blend=None,
+               common_equity_only=True, wht_pct=5.0):
+    """Build factor panel, close/volume series, and total-return context for Rank-IC evaluation."""
     panel, closes_by_sym = compute_factor_panel(
-        universe, catalog_dir=catalog_dir, min_adv=min_adv, require_trade=require_trade,
+        universe, catalog_dir=catalog_dir, min_adv=min_adv,
+        require_trade=require_trade, common_equity_only=common_equity_only,
     )
     bar_closes = {sym: [float(b.close) for b in ds.bars] for sym, ds in universe.items()}
     bar_vols = {sym: [float(b.volume) for b in ds.bars] for sym, ds in universe.items()}
+    bar_sessions = {sym: [b.session for b in ds.bars] for sym, ds in universe.items()}
+    bar_times = {sym: [b.close_time for b in ds.bars] for sym, ds in universe.items()}
+    all_sessions = sorted({s for seq in bar_sessions.values() for s in seq})
+    return_ctx = {
+        "bar_sessions": bar_sessions,
+        "bar_times": bar_times,
+        "splits_by_sym": load_catalog_splits(catalog_dir, universe=universe),
+        "divs_by_sym": _build_ic_dividend_revisions(universe, catalog_dir, all_sessions),
+        "wht_rate": float(wht_pct) / 100.0,
+    }
     parsed = parse_factor_blend(blend)
     if parsed:
         for sess in panel:
             for sym, val in compute_composite_scores(panel[sess], parsed).items():
                 panel[sess][sym]["composite"] = val
-    return panel, closes_by_sym, bar_closes, bar_vols
+    return panel, closes_by_sym, bar_closes, bar_vols, return_ctx
 
 
 def _evaluate_ic_window(panel, closes_by_sym, bar_closes, sessions, factor_names, horizons,
-                        *, bar_vols=None, skip=0, require_trade=False):
+                        *, bar_vols=None, skip=0, require_trade=False, return_ctx=None,
+                        include_dividends=True):
     """Evaluate daily cross-sectional Rank-IC with overlap-adjusted Newey-West HAC t-stats and BH-FDR q-values.
 
     skip: sessions between signal close and entry close (skip=1 removes same-day bid-ask bounce).
     require_trade: drop pairs where the signal, entry, or exit session had zero volume (stale prices).
+    return_ctx: optional dict supplying split and point-in-time dividend timelines for total-return Rank-IC.
     """
     results = {}
     p_map = {}
+    b_sess = return_ctx["bar_sessions"] if return_ctx else None
+    b_times = return_ctx["bar_times"] if return_ctx else None
+    splits_map = return_ctx["splits_by_sym"] if return_ctx else {}
+    divs_map = return_ctx["divs_by_sym"] if return_ctx else {}
+    wht_rate = return_ctx.get("wht_rate", 0.05) if return_ctx else 0.05
 
     for factor in factor_names:
         results[factor] = {}
         for h in horizons:
-            ics, spreads, sizes = [], [], []
+            ics, price_ics, spreads, sizes = [], [], [], []
             for session in sessions:
                 cross = panel.get(session, {})
                 pairs = []
+                price_pairs = []
                 for sym, fdict in cross.items():
                     fval = fdict.get(factor)
                     if fval is None or not isfinite(fval):
                         continue
-                    idx, c0 = closes_by_sym[sym][session]
+                    idx, _ = closes_by_sym[sym][session]
                     series = bar_closes[sym]
                     entry = idx + skip
                     exit_ = entry + h
@@ -65,15 +155,33 @@ def _evaluate_ic_window(panel, closes_by_sym, bar_closes, sessions, factor_names
                     c_entry = series[entry]
                     if c_entry <= 0:
                         continue
-                    fwd_ret = (series[exit_] / c_entry) - 1.0
+                    c_exit = series[exit_]
+                    div_cash = 0.0
+                    if b_sess is not None:
+                        e_sess = b_sess[sym][entry]
+                        x_sess = b_sess[sym][exit_]
+                        x_time = b_times[sym][exit_]
+                        sp_list = splits_map.get(sym)
+                        mult = _split_multiplier_between(sp_list, e_sess, x_sess, x_time)
+                        c_exit = c_exit * mult
+                        if include_dividends and sym in divs_map:
+                            div_cash = _accrued_net_dividends_between(
+                                divs_map[sym], sp_list, e_sess, x_sess, x_time, wht_rate,
+                            )
+                    price_ret = (c_exit / c_entry) - 1.0
+                    fwd_ret = ((c_exit + div_cash) / c_entry) - 1.0
                     if isfinite(fwd_ret):
                         pairs.append((fval, fwd_ret))
+                        price_pairs.append((fval, price_ret))
                 if len(pairs) < 3:
                     continue
                 ic = spearman_rank_ic([p[0] for p in pairs], [p[1] for p in pairs])
                 if ic is None:
                     continue
                 ics.append(ic)
+                p_ic = spearman_rank_ic([p[0] for p in price_pairs], [p[1] for p in price_pairs])
+                if p_ic is not None:
+                    price_ics.append(p_ic)
                 sizes.append(len(pairs))
                 ordered = sorted(pairs, key=lambda p: p[0])
                 k = max(1, len(ordered) // 3)
@@ -83,7 +191,7 @@ def _evaluate_ic_window(panel, closes_by_sym, bar_closes, sessions, factor_names
             if not ics:
                 results[factor][str(h)] = {
                     "evaluated_sessions": 0, "avg_universe_size": 0.0,
-                    "mean_ic": None, "ic_std": None, "ic_ir": None, "hit_rate": None,
+                    "mean_ic": None, "mean_ic_price_only": None, "ic_std": None, "ic_ir": None, "hit_rate": None,
                     "mean_spread": None, "hac_lags": max(0, h - 1),
                     "hac_se": None, "hac_t_stat": None, "p_value": None, "fdr_q_value": None,
                 }
@@ -91,6 +199,7 @@ def _evaluate_ic_window(panel, closes_by_sym, bar_closes, sessions, factor_names
             else:
                 n = len(ics)
                 mean_ic = sum(ics) / n
+                mean_price_ic = (sum(price_ics) / len(price_ics)) if price_ics else mean_ic
                 var_ic = sum((v - mean_ic) ** 2 for v in ics) / (n - 1) if n > 1 else 0.0
                 std_ic = sqrt(var_ic) if var_ic > 0 else None
                 hac = newey_west_tstat(ics, max_lag=max(0, h - 1))
@@ -99,6 +208,7 @@ def _evaluate_ic_window(panel, closes_by_sym, bar_closes, sessions, factor_names
                     "evaluated_sessions": n,
                     "avg_universe_size": sum(sizes) / n,
                     "mean_ic": mean_ic,
+                    "mean_ic_price_only": mean_price_ic,
                     "ic_std": std_ic,
                     "ic_ir": (mean_ic / std_ic) if std_ic else None,
                     "hit_rate": sum(1 for v in ics if v > 0) / n,
@@ -118,13 +228,19 @@ def _evaluate_ic_window(panel, closes_by_sym, bar_closes, sessions, factor_names
 
 
 def _run_strategy_summary(universe, catalog_dir, cfg):
-    """Run one factor backtest and return a compact summary including both rf=0 and configured rf Sharpe/Sortino."""
+    """Run one factor backtest and return a compact summary including individual (15%), corporate (30%), and rf=0 Sharpes."""
     try:
         rep = backtest_factor(universe, cfg, catalog_dir=catalog_dir)
     except ValueError as exc:
         return {"error": str(exc)}
     navs = [cfg.cash, *(r["nav"] for r in rep["ledger"])]
+    led_sessions = [r["session"] for r in rep["ledger"]]
+    corp_rf = period_rf_series(
+        led_sessions, risk_free_rate=cfg.risk_free_rate,
+        rf_schedule=cfg.rf_schedule, periods_per_year=cfg.periods_per_year, rf_tax_pct=30.0,
+    )
     attr = rep["benchmark_attribution"] or {}
+    sub_attr = rep.get("eligible_subset_attribution") or {}
     return {
         "start_session": rep["start_session"],
         "end_session": rep["end_session"],
@@ -137,9 +253,14 @@ def _run_strategy_summary(universe, catalog_dir, cfg):
         "sortino_rf0": sortino_ratio(navs, periods_per_year=cfg.periods_per_year, risk_free_rate=0.0),
         "sharpe_excess_rf": rep["sharpe_ratio"],
         "sortino_excess_rf": rep["sortino_ratio"],
+        "sharpe_excess_rf_corporate": sharpe_ratio(navs, periods_per_year=cfg.periods_per_year, period_rf_rates=corp_rf),
+        "sortino_excess_rf_corporate": sortino_ratio(navs, periods_per_year=cfg.periods_per_year, period_rf_rates=corp_rf),
         "benchmark_return": attr.get("benchmark_return"),
         "active_return": attr.get("active_return"),
         "information_ratio": attr.get("information_ratio"),
+        "subset_benchmark_return": sub_attr.get("benchmark_return"),
+        "active_vs_subset_return": sub_attr.get("active_return"),
+        "subset_information_ratio": sub_attr.get("information_ratio"),
         "trades_count": rep["trades_count"],
         "turnover_over_initial_nav": float(rep["turnover_over_initial_nav"]),
         "total_dividends_net": float(rep["total_dividends_net"]),
@@ -174,17 +295,27 @@ def run_empirical_study(
     blend="dividend_yield:0.5,momentum_20d:-0.5",
     top_n=5,
     max_sector_weight=Decimal("0.40"),
-    wht_pct=Decimal("5"),
+    tax_profile="resident_individual",
+    wht_pct=None,
     risk_free_rate=0.0,
     rf_schedule=None,
     rf_source=None,
-    rf_wht_pct=15.0,
+    rf_wht_pct=None,
+    common_equity_only=True,
+    record_date_convention="nse_books_closure",
 ):
     """Execute a reproducible, multi-year, walk-forward empirical NSE factor study with HAC & BH-FDR controls."""
+    tax = resolve_tax_profile(tax_profile, wht_pct=wht_pct, rf_wht_pct=rf_wht_pct)
+    eff_wht = tax["dividend_wht_pct"]
+    eff_rf_wht = tax["rf_wht_pct"]
+
     audit = audit_universe(universe_dir, catalog_dir=catalog_dir)
     universe = load_universe(universe_dir)
     parsed_blend = parse_factor_blend(blend)
-    panel, closes_by_sym, bar_closes, bar_vols = _ic_inputs(universe, catalog_dir, min_adv=min_adv, blend=blend)
+    panel, closes_by_sym, bar_closes, bar_vols, ret_ctx = _ic_inputs(
+        universe, catalog_dir, min_adv=min_adv, blend=blend,
+        common_equity_only=common_equity_only, wht_pct=float(eff_wht),
+    )
     all_sessions = sorted(panel)
 
     factor_names = list(FACTOR_NAMES)
@@ -195,24 +326,30 @@ def run_empirical_study(
     oos_sessions = [s for s in all_sessions if s >= split_date]
 
     ic_windows = {
-        "full": _evaluate_ic_window(panel, closes_by_sym, bar_closes, all_sessions, factor_names, horizons),
-        "in_sample": _evaluate_ic_window(panel, closes_by_sym, bar_closes, is_sessions, factor_names, horizons),
-        "out_of_sample": _evaluate_ic_window(panel, closes_by_sym, bar_closes, oos_sessions, factor_names, horizons),
+        "full": _evaluate_ic_window(panel, closes_by_sym, bar_closes, all_sessions, factor_names, horizons, return_ctx=ret_ctx),
+        "in_sample": _evaluate_ic_window(panel, closes_by_sym, bar_closes, is_sessions, factor_names, horizons, return_ctx=ret_ctx),
+        "out_of_sample": _evaluate_ic_window(panel, closes_by_sym, bar_closes, oos_sessions, factor_names, horizons, return_ctx=ret_ctx),
     }
 
     # Microstructure robustness: stale-price filter and skip-a-day entry on reversal-sensitive factors.
     rob_factors = [f for f in ("momentum_20d", "momentum_60d", "composite") if f in factor_names]
     rob_horizons = tuple(h for h in horizons if h >= 5) or tuple(horizons)
-    traded_inputs = _ic_inputs(universe, catalog_dir, min_adv=min_adv, require_trade=True, blend=blend)
-    liquid_inputs = _ic_inputs(universe, catalog_dir, min_adv=max(2_000_000.0, min_adv), require_trade=True, blend=blend)
+    traded_inputs = _ic_inputs(
+        universe, catalog_dir, min_adv=min_adv, require_trade=True, blend=blend,
+        common_equity_only=common_equity_only, wht_pct=float(eff_wht),
+    )
+    liquid_inputs = _ic_inputs(
+        universe, catalog_dir, min_adv=max(2_000_000.0, min_adv), require_trade=True, blend=blend,
+        common_equity_only=common_equity_only, wht_pct=float(eff_wht),
+    )
     variants = [
-        ("baseline", (panel, closes_by_sym, bar_closes, bar_vols), 0, False),
+        ("baseline", (panel, closes_by_sym, bar_closes, bar_vols, ret_ctx), 0, False),
         ("traded_both_days", traded_inputs, 0, True),
         ("traded_skip1", traded_inputs, 1, True),
         ("traded_skip1_adv2m", liquid_inputs, 1, True),
     ]
     robustness = {}
-    for v_name, (v_panel, v_cbs, v_closes, v_vols), v_skip, v_req in variants:
+    for v_name, (v_panel, v_cbs, v_closes, v_vols, v_ctx), v_skip, v_req in variants:
         v_sessions = sorted(v_panel)
         windows = {
             "full": v_sessions,
@@ -224,7 +361,7 @@ def run_empirical_study(
             "require_trade": v_req,
             "windows": {
                 w: _evaluate_ic_window(v_panel, v_cbs, v_closes, w_sess, rob_factors, rob_horizons,
-                                       bar_vols=v_vols, skip=v_skip, require_trade=v_req)
+                                       bar_vols=v_vols, skip=v_skip, require_trade=v_req, return_ctx=v_ctx)
                 for w, w_sess in windows.items()
             },
         }
@@ -260,15 +397,18 @@ def run_empirical_study(
                 cfg = FactorBacktestConfig(
                     **s_kwargs,
                     min_adv=min_adv,
+                    common_equity_only=common_equity_only,
                     fee_bps=Decimal("180"),
                     slippage_bps=Decimal("15"),
                     max_sector_weight=max_sector_weight,
                     include_dividends=True,
                     dividend_mode=mode,
-                    wht_pct=wht_pct,
+                    record_date_convention=record_date_convention,
+                    tax_profile=tax_profile,
+                    wht_pct=eff_wht,
                     risk_free_rate=risk_free_rate,
                     rf_schedule=rf_schedule,
-                    rf_wht_pct=rf_wht_pct,
+                    rf_wht_pct=eff_rf_wht,
                     start=start_s,
                     end=end_s,
                 )
@@ -282,15 +422,18 @@ def run_empirical_study(
                 cfg = FactorBacktestConfig(
                     **s_kwargs,
                     min_adv=float(adv),
+                    common_equity_only=common_equity_only,
                     fee_bps=Decimal(str(fee_bps)),
                     slippage_bps=Decimal(str(slip_bps)),
                     max_sector_weight=max_sector_weight,
                     include_dividends=True,
                     dividend_mode="strict",
-                    wht_pct=wht_pct,
+                    record_date_convention=record_date_convention,
+                    tax_profile=tax_profile,
+                    wht_pct=eff_wht,
                     risk_free_rate=risk_free_rate,
                     rf_schedule=rf_schedule,
-                    rf_wht_pct=rf_wht_pct,
+                    rf_wht_pct=eff_rf_wht,
                 )
                 summary = _run_strategy_summary(universe, catalog_dir, cfg)
                 sensitivity.append({
@@ -306,13 +449,19 @@ def run_empirical_study(
         "split_date": split_date,
         "horizons": list(horizons),
         "primary_min_adv_kes": float(min_adv),
+        "common_equity_only": bool(common_equity_only),
+        "record_date_convention": record_date_convention,
         "blend": parsed_blend,
         "risk_conventions": {
+            "tax_profile": tax["tax_profile"],
+            "tax_statute": tax["statute"],
+            "dividend_wht_pct": float(eff_wht),
             "risk_free_rate_annual": float(risk_free_rate),
             "rf_schedule_used": bool(rf_schedule),
             "rf_schedule_points": len(rf_schedule) if rf_schedule else 0,
             "rf_source": rf_source or ("dated_schedule" if rf_schedule else f"constant_{risk_free_rate:.4f}"),
-            "rf_wht_pct": float(rf_wht_pct),
+            "rf_wht_pct": float(eff_rf_wht),
+            "corporate_rf_tax_pct": 30.0,
             "periods_per_year": 252,
         },
         "sample_windows": {
@@ -344,49 +493,59 @@ def render_study_markdown(report):
     cat_aud = audit.get("catalog_audit") or {}
     div_aud = cat_aud.get("dividends") or {}
     fin_aud = cat_aud.get("financials") or {}
+    split_aud = cat_aud.get("splits") or {}
+    common_n = audit.get("common_equities_count", audit["tickers_total"])
+    non_common = audit.get("non_common_instruments") or []
 
     lines = [
         "# ASOF Empirical NSE Factor Study",
         "",
-        "> **Status: EXPLORATORY.** Strategy and blend choices below were informed by earlier full-sample exploration that included the 2025-2026 window, so the out-of-sample split is a *pseudo* out-of-sample check, not a confirmatory test. Confirmatory evaluation is reserved for the hash-pinned pre-registered holdout in `docs/preregistration/`.",
+        "> **Status: EXPLORATORY (Methods Frozen at v0.8.2).** Strategy and blend choices below were informed by earlier full-sample exploration that included the 2025-2026 window, so the out-of-sample split is a *pseudo* out-of-sample check, not a confirmatory test. Confirmatory evaluation is reserved for the hash-pinned pre-registered holdout in `docs/preregistration/`.",
         "",
-        "> **Research question:** Across a multi-year Nairobi Securities Exchange equity universe, do point-in-time price and fundamental factors provide statistically and economically measurable excess value after realistic Kenyan transaction costs, liquidity constraints, and KES risk-free benchmarks?",
+        "> **Research question:** Across a multi-year Nairobi Securities Exchange common-equity universe, do point-in-time price and fundamental factors provide statistically and economically measurable excess value after realistic Kenyan transaction costs, liquidity constraints, corporate-action adjustments, and statutory after-tax KES risk-free benchmarks?",
         "",
         "## 1. Provenance & Study Design",
         "",
-        f"- **Universe snapshot:** `{audit['universe']}` (`{audit['tickers_total']}` listings, `{audit['bars_total']:,}` daily bars, SHA-256 `{audit['universe_sha256'][:16]}…`)",
+        f"- **Universe snapshot:** `{audit['universe']}` (`{audit['tickers_total']}` total listings; `{common_n}` common equities analyzed, `{len(non_common)}` non-common instruments excluded `{[x['symbol'] for x in non_common]}` when `common_equity_only={report.get('common_equity_only', True)}`; `{audit['bars_total']:,}` daily bars, SHA-256 `{audit['universe_sha256'][:16]}…`)",
         f"- **Full sample:** `{sw['full']['start']}` → `{sw['full']['end']}` (`{sw['full']['sessions']}` sessions)",
         f"- **In-sample / Discovery:** `{sw['in_sample']['start']}` → `{sw['in_sample']['end']}` (`{sw['in_sample']['sessions']}` sessions)",
         f"- **Pseudo Out-of-Sample (exploratory):** `{sw['out_of_sample']['start']}` → `{sw['out_of_sample']['end']}` (`{sw['out_of_sample']['sessions']}` sessions, cutoff `{report['split_date']}`)",
-        f"- **Primary liquidity filter:** 20D KES ADV ≥ `{report['primary_min_adv_kes']:,.0f}` KES; monthly rebalance; `40%` max sector cap; `5%` daily volume participation cap; `5%` resident dividend WHT",
-        f"- **Risk-free benchmark:** `{rf_info['rf_source']}` after `{rf_info.get('rf_wht_pct', 0):.0f}%` withholding tax on T-Bill interest (Kenyan residents; final tax), reported alongside an `rf = 0%` reference. Equity side: `5%` resident dividend WHT; gains on NSE-listed shares are exempt from capital gains tax.",
+        f"- **Primary liquidity & corporate-action conventions:** 20D KES ADV ≥ `{report['primary_min_adv_kes']:,.0f}` KES; monthly rebalance; `40%` max sector cap; `5%` daily volume participation cap; NSE Books Closure convention (`record_date_convention={report.get('record_date_convention', 'nse_books_closure')}`, `record_date` = last cum-dividend `cd` session, next trading session = `xd`)",
+        f"- **Kenyan statutory tax profiles (*Income Tax Act*, Cap. 470):** Primary default `{rf_info.get('tax_profile', 'resident_individual')}` (`{rf_info.get('rf_wht_pct', 15):.0f}%` final WHT on CBK 91-day T-Bill interest under s. 35(5); `{rf_info.get('dividend_wht_pct', 5):.0f}%` WHT on listed dividends; `0%` CGT under 8th Sched.), reported alongside `resident_corporate` (`30%` corporate income tax on T-Bill interest under s. 35(5) & s. 39) and `rf = 0%`.",
+        "- **Benchmark attribution:** `Active vs EW` measures excess return over a strategy-invariant monthly Equal-Weight Liquid Common-Equity NSE Index (`0` index fee); `Active vs Subset` measures excess return over an equal-weight portfolio of the factor's own scored universe on its rebalance dates (isolating within-subset selection from catalog coverage breadth).",
     ]
     if div_aud:
         lines.append(f"- **Dividend catalog:** `{div_aud['notices']}` notices, `{div_aud['approved_or_paid_events']}` approved/paid events (`{div_aud['verified_ex_or_record_date']}` verified ex/record dates, `{div_aud['missing_ex_and_record_date']}` missing ex/record dates; SHA-256 `{div_aud['corpus_sha256'][:16]}…`)")
     if fin_aud:
         lines.append(f"- **Financials catalog:** `{fin_aud['records_total']}` records (`{fin_aud['eps_annual_12m_records']}` comparable 12m EPS records; SHA-256 `{fin_aud['catalog_sha256'][:16]}…`)")
+    if split_aud:
+        lines.append(f"- **Split / bonus-issue catalog:** `{split_aud['records_total']}` verified corporate actions (`{split_aud.get('symbols', [])}`)")
 
+    common_unexp = audit["discontinuities"].get("common_equity_unexplained_count", audit["discontinuities"]["unexplained_count"])
     lines.extend([
         "",
         "## 2. Data Hygiene & Survivorship Disclosure",
         "",
         f"- **Zero-volume sessions:** `{audit['zero_volume_bars']:,}` / `{audit['bars_total']:,}` (`{audit['zero_volume_pct']:.2f}%`) — confirming why strict ADV liquidity filters and multi-day exit caps are essential on the NSE.",
         f"- **Stale / delisted / inactive listings:** `{audit['survivorship']['stale_or_inactive_tickers_count']}` listings ceased trading prior to `{audit['exchange_calendar']['last_session']}`.",
-        f"- **Unexplained price discontinuities (≥ `{audit['discontinuities']['threshold_pct']}%` without recorded split):** `{audit['discontinuities']['unexplained_count']}` events flagged for manual corporate-action / vendor-tick verification.",
+        f"- **Unexplained price discontinuities (≥ `{audit['discontinuities']['threshold_pct']}%` without recorded split):** `{audit['discontinuities']['unexplained_count']}` across all 74 listings (`{common_unexp}` on common equities after reconciling verified bonus issues and excluding rights/ETFs).",
     ])
     top_disc = audit["discontinuities"]["top_events"][:6]
     if top_disc:
         lines.append("")
-        lines.append("| Symbol | Session | Prev Close | Close | 1D Move | Recorded Split |")
-        lines.append("|---|---|---:|---:|---:|---|")
+        lines.append("| Symbol | Asset Class | Session | Prev Close | Close | 1D Move | Recorded Split |")
+        lines.append("|---|---|---|---:|---:|---:|---|")
         for ev in top_disc:
-            lines.append(f"| `{ev['symbol']}` | {ev['session']} | {ev['prev_close']} | {ev['close']} | {ev['pct_change']:+.2f}% | No |")
+            lines.append(
+                f"| `{ev['symbol']}` | `{ev.get('asset_class', 'common_equity')}` | {ev['session']} | "
+                f"{ev['prev_close']} | {ev['close']} | {ev['pct_change']:+.2f}% | {'Yes' if ev.get('recorded_split') else 'No'} |"
+            )
 
     lines.extend([
         "",
         "## 3. Cross-Sectional Rank-IC with Newey-West HAC & Benjamini-Hochberg FDR",
         "",
-        "Overlapping `h`-day forward returns exhibit lag `h - 1` autocorrelation. All t-statistics use Bartlett-kernel Newey-West HAC standard errors (`lags = h - 1`), and `q-value` applies Benjamini-Hochberg FDR correction across all tested `(factor, horizon)` hypotheses within each window.",
+        "Forward returns are evaluated on a point-in-time split-and-dividend total-return basis across `(entry, exit]`. Overlapping `h`-day forward returns exhibit lag `h - 1` autocorrelation; all t-statistics use Bartlett-kernel Newey-West HAC standard errors (`lags = h - 1`), and `q-value` applies Benjamini-Hochberg FDR correction across all tested `(factor, horizon)` hypotheses within each window.",
         "",
     ])
     for w_label, w_key in (("Full Sample", "full"), ("In-Sample", "in_sample"), ("Pseudo Out-of-Sample", "out_of_sample")):
@@ -437,30 +596,31 @@ def render_study_markdown(report):
     lines.extend([
         "## 4. Walk-Forward Portfolio Performance at Realistic NSE Retail Costs (180/15 bps)",
         "",
-        "Compares **strict** verified-entitlement dividends (default) against **scenario** notice-date fallback dividends, reporting both `Sharpe (rf=0%)` and **Excess Sharpe over the KES risk-free benchmark**.",
+        "Compares **strict** verified-entitlement dividends (default) against **scenario** notice-date fallback dividends, reporting `Sharpe (0%)`, **Excess Sharpe (RF)** (`resident_individual` 15% T-Bill WHT), **Excess Sharpe (Corp 30%)** (`resident_corporate` 30% T-Bill CIT), `Active vs EW` (full liquid common-equity index), and `Active vs Subset` (within-catalog selection).",
         "",
-        "| Strategy | Div Mode | Window | Net Return | CAGR | Max DD | Sharpe (0%) | Excess Sharpe (RF) | Active vs EW | Net Divs (KES) | Trades |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Strategy | Div Mode | Window | Net Return | CAGR | Max DD | Sharpe (0%) | Excess Sharpe (RF) | Excess Sharpe (Corp 30%) | Active vs EW | Active vs Subset | Net Divs (KES) | Trades |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for sname, mode_map in report["walk_forward"].items():
         for mode in ("strict", "scenario"):
             for w_key in ("full", "in_sample", "out_of_sample"):
                 r = mode_map[mode][w_key]
                 if "error" in r:
-                    lines.append(f"| `{sname}` | {mode} | {w_key} | — | — | — | — | — | — | — | *{r['error']}* |")
+                    lines.append(f"| `{sname}` | {mode} | {w_key} | — | — | — | — | — | — | — | — | — | *{r['error']}* |")
                 else:
                     lines.append(
                         f"| `{sname}` | {mode} | {w_key} | {_pct(r['net_return'])} | {_pct(r['cagr'])} | "
                         f"{r['max_drawdown']*100:.2f}% | {_num(r['sharpe_rf0'])} | {_num(r['sharpe_excess_rf'])} | "
-                        f"{_pct(r['active_return'])} | {r['total_dividends_net']:,.0f} | {r['trades_count']} |"
+                        f"{_num(r.get('sharpe_excess_rf_corporate'))} | {_pct(r['active_return'])} | "
+                        f"{_pct(r.get('active_vs_subset_return'))} | {r['total_dividends_net']:,.0f} | {r['trades_count']} |"
                     )
 
     lines.extend([
         "",
         "## 5. Transaction-Cost × Liquidity Sensitivity Matrix (Full Sample, Strict Dividends)",
         "",
-        "| Strategy | Fee / Slip (bps) | Min 20D ADV (KES) | Net Return | CAGR | Max DD | Excess Sharpe (RF) | Active vs EW | Turnover |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Strategy | Fee / Slip (bps) | Min 20D ADV (KES) | Net Return | CAGR | Max DD | Excess Sharpe (RF) | Excess Sharpe (Corp 30%) | Active vs EW | Active vs Subset | Turnover |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for row in report["sensitivity"]:
         if "error" in row:
@@ -468,16 +628,17 @@ def render_study_markdown(report):
         lines.append(
             f"| `{row['strategy']}` | {row['fee_bps']}/{row['slippage_bps']} | {row['min_adv_kes']:,.0f} | "
             f"{_pct(row['net_return'])} | {_pct(row['cagr'])} | {row['max_drawdown']*100:.2f}% | "
-            f"{_num(row['sharpe_excess_rf'])} | {_pct(row['active_return'])} | {row['turnover_over_initial_nav']:.2f}x |"
+            f"{_num(row['sharpe_excess_rf'])} | {_num(row.get('sharpe_excess_rf_corporate'))} | "
+            f"{_pct(row['active_return'])} | {_pct(row.get('active_vs_subset_return'))} | {row['turnover_over_initial_nav']:.2f}x |"
         )
 
     lines.extend([
         "",
         "## 6. Key Limitations & Interpretation Rules",
         "",
-        "1. **Unrecorded historical splits & vendor ticks:** Discontinuities flagged in Section 2 (e.g., bonus issues without a `split` document in `documents.json`) can distort raw single-stock returns until reconciled against official NSE corporate-action circulars.",
-        "2. **Catalog breadth:** `dividend_yield` and `earnings_yield` cover only issuers with ingested point-in-time disclosures in the local catalog; expanding verified `ex_date`/`record_date` coverage across all ~60 NSE issuers is required before drawing broad fundamental-factor conclusions.",
-        "3. **Excess return hurdle:** In KES markets where 91-day Treasury Bills yielded double-digit rates across 2023–2026, positive raw equity returns do not automatically imply risk-adjusted alpha over risk-free cash or an equal-weight liquid NSE benchmark.",
+        "1. **Vendor tick anomalies on illiquid counters:** Verified NSE bonus issues (`KNRE` 1:1 on `2024-06-26` and `CIC` 1:10 on `2025-04-23`) are reconciled in `splits.json`, and non-common instruments (`GLD`, `SMWF`, `ALP`, `LAPR`, `KPLC-P4`, `KPLC-P7`, `HFCK-R`) are excluded. Remaining discontinuities in Section 2 occur on low-ADV counters below the primary `500,000` KES filter.",
+        "2. **Fundamental catalog breadth vs. subset selection:** `dividend_yield` and `earnings_yield` cover 14 liquid NSE blue chips with verified primary PDFs in `data/nse-catalog/`. Always inspect `Active vs Subset` alongside `Active vs EW` to distinguish genuine within-catalog ranking skill from 14-blue-chip subset performance.",
+        "3. **After-tax KES risk-free hurdle:** Under the Kenyan *Income Tax Act* (Cap. 470), 91-day CBK Treasury Bills carry `15%` final WHT for resident individuals (`s. 35(5)`) and `30%` corporate income tax for resident companies (`s. 35(5)` & `s. 39`). Positive nominal equity returns do not imply positive risk-adjusted alpha unless they clear the investor's statutory after-tax T-Bill hurdle.",
         "",
     ])
     return "\n".join(lines)
