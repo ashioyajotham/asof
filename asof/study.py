@@ -178,6 +178,7 @@ def run_empirical_study(
     risk_free_rate=0.0,
     rf_schedule=None,
     rf_source=None,
+    rf_wht_pct=15.0,
 ):
     """Execute a reproducible, multi-year, walk-forward empirical NSE factor study with HAC & BH-FDR controls."""
     audit = audit_universe(universe_dir, catalog_dir=catalog_dir)
@@ -267,6 +268,7 @@ def run_empirical_study(
                     wht_pct=wht_pct,
                     risk_free_rate=risk_free_rate,
                     rf_schedule=rf_schedule,
+                    rf_wht_pct=rf_wht_pct,
                     start=start_s,
                     end=end_s,
                 )
@@ -288,6 +290,7 @@ def run_empirical_study(
                     wht_pct=wht_pct,
                     risk_free_rate=risk_free_rate,
                     rf_schedule=rf_schedule,
+                    rf_wht_pct=rf_wht_pct,
                 )
                 summary = _run_strategy_summary(universe, catalog_dir, cfg)
                 sensitivity.append({
@@ -309,6 +312,7 @@ def run_empirical_study(
             "rf_schedule_used": bool(rf_schedule),
             "rf_schedule_points": len(rf_schedule) if rf_schedule else 0,
             "rf_source": rf_source or ("dated_schedule" if rf_schedule else f"constant_{risk_free_rate:.4f}"),
+            "rf_wht_pct": float(rf_wht_pct),
             "periods_per_year": 252,
         },
         "sample_windows": {
@@ -355,7 +359,7 @@ def render_study_markdown(report):
         f"- **In-sample / Discovery:** `{sw['in_sample']['start']}` → `{sw['in_sample']['end']}` (`{sw['in_sample']['sessions']}` sessions)",
         f"- **Pseudo Out-of-Sample (exploratory):** `{sw['out_of_sample']['start']}` → `{sw['out_of_sample']['end']}` (`{sw['out_of_sample']['sessions']}` sessions, cutoff `{report['split_date']}`)",
         f"- **Primary liquidity filter:** 20D KES ADV ≥ `{report['primary_min_adv_kes']:,.0f}` KES; monthly rebalance; `40%` max sector cap; `5%` daily volume participation cap; `5%` resident dividend WHT",
-        f"- **Risk-free benchmark:** `{rf_info['rf_source']}` (reported alongside `rf = 0%` reference)",
+        f"- **Risk-free benchmark:** `{rf_info['rf_source']}` after `{rf_info.get('rf_wht_pct', 0):.0f}%` withholding tax on T-Bill interest (Kenyan residents; final tax), reported alongside an `rf = 0%` reference. Equity side: `5%` resident dividend WHT; gains on NSE-listed shares are exempt from capital gains tax.",
     ]
     if div_aud:
         lines.append(f"- **Dividend catalog:** `{div_aud['notices']}` notices, `{div_aud['approved_or_paid_events']}` approved/paid events (`{div_aud['verified_ex_or_record_date']}` verified ex/record dates, `{div_aud['missing_ex_and_record_date']}` missing ex/record dates; SHA-256 `{div_aud['corpus_sha256'][:16]}…`)")
