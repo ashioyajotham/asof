@@ -1,0 +1,2076 @@
+{
+  "passage-01": {
+    "status": {
+      "value": "proposed",
+      "span": "recommended"
+    },
+    "amount": {
+      "value": "5.75",
+      "span": "Kshs 5.75"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kshs"
+    }
+  },
+  "passage-02": {
+    "status": {
+      "value": "approved",
+      "span": "Shareholders approved"
+    },
+    "amount": {
+      "value": "5.75",
+      "span": "Kshs. 5.75"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kshs."
+    },
+    "payment_date": {
+      "value": "2026-06-30",
+      "span": "30th June 2026"
+    }
+  },
+  "passage-03": {
+    "status": {
+      "value": "proposed",
+      "span": "proposing"
+    },
+    "amount": {
+      "value": "4.25",
+      "span": "Kshs 4.25"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kshs"
+    }
+  },
+  "passage-04": {
+    "status": {
+      "value": "approved",
+      "span": "Shareholders approved"
+    },
+    "amount": {
+      "value": "4.25",
+      "span": "Kshs. 4.25"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kshs."
+    }
+  },
+  "passage-05": {
+    "status": {
+      "value": "approved",
+      "span": "Passed"
+    },
+    "amount": {
+      "value": "4",
+      "span": "KES 4"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KES"
+    }
+  },
+  "passage-06": {},
+  "passage-07": {
+    "status": {
+      "value": "proposed",
+      "span": "To approve"
+    },
+    "amount": {
+      "value": "5.5",
+      "span": "Kshs 5.50"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kshs"
+    }
+  },
+  "passage-08": {
+    "status": {
+      "value": "approved",
+      "span": "PASSED"
+    },
+    "amount": {
+      "value": "5.5",
+      "span": "Kshs 5.50"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kshs"
+    }
+  },
+  "passage-09": {
+    "status": {
+      "value": "proposed",
+      "span": "recommends"
+    },
+    "amount": {
+      "value": "2.5",
+      "span": "Kshs 2.50"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kshs"
+    },
+    "payment_date": {
+      "value": "2025-04-30",
+      "span": "30th April 2025"
+    },
+    "record_date": {
+      "value": "2025-02-21",
+      "span": "21st February 2025"
+    }
+  },
+  "passage-10": {
+    "status": {
+      "value": "paid",
+      "span": "was paid"
+    },
+    "payment_date": {
+      "value": "2025-04-28",
+      "span": "28th April 2025"
+    },
+    "record_date": {
+      "value": "2025-02-16",
+      "span": "16th February 2025"
+    }
+  },
+  "passage-11": {
+    "status": {
+      "value": "proposed",
+      "span": "To approve"
+    },
+    "amount": {
+      "value": "1.75",
+      "span": "Kshs 1.75"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kshs"
+    },
+    "record_date": {
+      "value": "2023-09-14",
+      "span": "14th September 2023"
+    }
+  },
+  "passage-12": {
+    "status": {
+      "value": "proposed",
+      "span": "recommended"
+    },
+    "amount": {
+      "value": "1.75",
+      "span": "Kshs 1.75"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kshs"
+    }
+  },
+  "passage-13": {
+    "status": {
+      "value": "approved",
+      "span": "PASSED"
+    },
+    "amount": {
+      "value": "6",
+      "span": "Kshs 6"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kshs"
+    },
+    "payment_date": {
+      "value": "2024-10-28",
+      "span": "28th October 2024"
+    }
+  },
+  "passage-14": {
+    "status": {
+      "value": "proposed",
+      "span": "recommended"
+    },
+    "amount": {
+      "value": "1.2",
+      "span": "Kshs.1.20"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kshs."
+    }
+  },
+  "passage-15": {
+    "status": {
+      "value": "declared",
+      "span": "announce"
+    },
+    "amount": {
+      "value": "0.3",
+      "span": "KSh.0.30"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KSh."
+    }
+  },
+  "passage-16": {
+    "status": {
+      "value": "proposed",
+      "span": "recommend"
+    },
+    "amount": {
+      "value": "0.8",
+      "span": "KShs.0.80"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs."
+    }
+  },
+  "passage-17": {
+    "status": {
+      "value": "paid",
+      "span": "was paid"
+    },
+    "amount": {
+      "value": "0.2",
+      "span": "KShs.0.20"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs."
+    }
+  },
+  "passage-18": {
+    "status": {
+      "value": "proposed",
+      "span": "recommend"
+    },
+    "amount": {
+      "value": "0.7",
+      "span": "KShs.0.70"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs."
+    }
+  },
+  "passage-19": {
+    "status": {
+      "value": "paid",
+      "span": "was paid"
+    },
+    "payment_date": {
+      "value": "2026-03-27",
+      "span": "27ᵗʰ March 2026"
+    }
+  },
+  "passage-20": {
+    "status": {
+      "value": "proposed",
+      "span": "To approve"
+    },
+    "amount": {
+      "value": "1.2",
+      "span": "Shs. 1.20"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Shs."
+    }
+  },
+  "passage-21": {
+    "status": {
+      "value": "proposed",
+      "span": "recommended"
+    }
+  },
+  "passage-22": {
+    "status": {
+      "value": "proposed",
+      "span": "proposed"
+    },
+    "amount": {
+      "value": "2.25",
+      "span": "KES 2.25"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KES"
+    }
+  },
+  "passage-23": {
+    "status": {
+      "value": "approved",
+      "span": "PASSED"
+    },
+    "amount": {
+      "value": "2.25",
+      "span": "Kshs. 2.25"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kshs."
+    }
+  },
+  "passage-24": {
+    "status": {
+      "value": "approved",
+      "span": "approved"
+    },
+    "amount": {
+      "value": "1.5",
+      "span": "KES 1.50"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KES"
+    }
+  },
+  "passage-25": {
+    "status": {
+      "value": "proposed",
+      "span": "proposed"
+    },
+    "amount": {
+      "value": "1.7",
+      "span": "KES 1.70"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KES"
+    }
+  },
+  "passage-26": {
+    "status": {
+      "value": "approved",
+      "span": "shareholders approved"
+    },
+    "amount": {
+      "value": "0.75",
+      "span": "Ksh.0.75"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Ksh."
+    },
+    "payment_date": {
+      "value": "2027-01-21",
+      "span": "January 21, 2027"
+    }
+  },
+  "passage-27": {
+    "status": {
+      "value": "approved",
+      "span": "endorsed"
+    },
+    "amount": {
+      "value": "0.9",
+      "span": "Ksh.0.90"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Ksh."
+    }
+  },
+  "passage-28": {
+    "status": {
+      "value": "proposed",
+      "span": "recommend"
+    },
+    "amount": {
+      "value": "0.9",
+      "span": "KShs 0.90"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    }
+  },
+  "passage-29": {
+    "status": {
+      "value": "proposed",
+      "span": "recommend"
+    },
+    "amount": {
+      "value": "0.65",
+      "span": "KShs 0.65"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    }
+  },
+  "passage-30": {
+    "status": {
+      "value": "paid",
+      "span": "successful payout"
+    },
+    "amount": {
+      "value": "0.3",
+      "span": "Ksh.0.3"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Ksh."
+    }
+  },
+  "passage-31": {
+    "status": {
+      "value": "approved",
+      "span": "resolved by majority"
+    },
+    "amount": {
+      "value": "0.65",
+      "span": "KShs 0.65"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    }
+  },
+  "passage-32": {
+    "status": {
+      "value": "proposed",
+      "span": "recommend"
+    },
+    "amount": {
+      "value": "0.65",
+      "span": "KShs 0.65"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    }
+  },
+  "passage-33": {
+    "status": {
+      "value": "proposed",
+      "span": "To approve"
+    },
+    "amount": {
+      "value": "0.65",
+      "span": "KShs 0.65"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    }
+  },
+  "passage-34": {
+    "status": {
+      "value": "approved",
+      "span": "shareholders approved"
+    },
+    "amount": {
+      "value": "1.5",
+      "span": "KShs 1.50"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    },
+    "payment_date": {
+      "value": "2025-05-23",
+      "span": "May 23, 2025"
+    }
+  },
+  "passage-35": {
+    "status": {
+      "value": "proposed",
+      "span": "proposed"
+    },
+    "amount": {
+      "value": "3",
+      "span": "KShs. 3"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs."
+    }
+  },
+  "passage-36": {
+    "status": {
+      "value": "proposed",
+      "span": "proposed"
+    },
+    "amount": {
+      "value": "45",
+      "span": "KShs 45.00"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    },
+    "record_date": {
+      "value": "2025-05-23",
+      "span": "23 May 2025"
+    }
+  },
+  "passage-37": {
+    "status": {
+      "value": "proposed",
+      "span": "proposed"
+    },
+    "amount": {
+      "value": "60",
+      "span": "KShs 60"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    },
+    "payment_date": {
+      "value": "2026-06-12",
+      "span": "12th June 2026"
+    }
+  },
+  "passage-38": {
+    "status": {
+      "value": "approved",
+      "span": "has approved"
+    },
+    "amount": {
+      "value": "5",
+      "span": "KShs 5.00"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    }
+  },
+  "passage-39": {
+    "status": {
+      "value": "proposed",
+      "span": "recommending"
+    },
+    "amount": {
+      "value": "37",
+      "span": "KShs 37.00"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    }
+  },
+  "passage-40": {
+    "status": {
+      "value": "paid",
+      "span": "declared and paid"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    },
+    "amount": {
+      "value": "8",
+      "span": "KShs 8.00"
+    }
+  },
+  "passage-41": {
+    "status": {
+      "value": "proposed",
+      "span": "recommend"
+    },
+    "amount": {
+      "value": "14",
+      "span": "KShs 14.00"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    }
+  },
+  "passage-42": {},
+  "SCBK-2025-03-19-event-001": {
+    "status": {
+      "value": "proposed",
+      "span": "recommending"
+    },
+    "amount": {
+      "value": "37",
+      "span": "KShs 37.00"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    }
+  },
+  "SCBK-2025-03-19-event-002": {
+    "status": {
+      "value": "paid",
+      "span": "was declared and paid"
+    },
+    "amount": {
+      "value": "8",
+      "span": "KShs 8.00"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    }
+  },
+  "SCBK-2022-03-14-event-001": {
+    "status": {
+      "value": "proposed",
+      "span": "recommend"
+    },
+    "amount": {
+      "value": "14",
+      "span": "KShs 14.00"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs"
+    }
+  },
+  "SCBK-2022-03-14-event-002": {
+    "status": {
+      "value": "paid",
+      "span": "was paid"
+    },
+    "amount": {
+      "value": "5",
+      "span": "KShs. 5.00"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs."
+    }
+  },
+  "KPLC-2025-10-06-event-001": {
+    "status": {
+      "value": "paid",
+      "span": "was paid"
+    },
+    "amount": {
+      "value": "0.2",
+      "span": "KShs.0.20"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs."
+    }
+  },
+  "KPLC-2025-10-06-event-002": {
+    "status": {
+      "value": "proposed",
+      "span": "recommend"
+    },
+    "amount": {
+      "value": "0.8",
+      "span": "KShs.0.80"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KShs."
+    },
+    "record_date": {
+      "value": "2025-12-02",
+      "span": "register at the close of business"
+    }
+  },
+  "IMH-2026-05-21-event-001": {
+    "status": {
+      "value": "approved",
+      "span": "final dividend"
+    },
+    "amount": {
+      "value": "2.25",
+      "span": "Kshs. 2.25"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kshs."
+    },
+    "record_date": {
+      "value": "2026-04-16",
+      "span": "Register of Members at the"
+    },
+    "payment_date": {
+      "value": "2026-05-21",
+      "span": "paid on or around Thursday,"
+    }
+  },
+  "BAT-2024-07-25-cdsc-entitlement-001": {
+    "status": {
+      "value": "approved",
+      "span": "BAT Kenya Plc || Interim Dividend of Ksh.5.00 was announced on July 25, 2024; Book closure is August 30, 2024; Payment is September 27, 2024."
+    },
+    "amount": {
+      "value": "5",
+      "span": "BAT Kenya Plc || Interim Dividend of Ksh.5.00 was announced on July 25, 2024; Book closure is August 30, 2024; Payment is September 27, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "BAT Kenya Plc || Interim Dividend of Ksh.5.00 was announced on July 25, 2024; Book closure is August 30, 2024; Payment is September 27, 2024."
+    },
+    "record_date": {
+      "value": "2024-08-30",
+      "span": "BAT Kenya Plc || Interim Dividend of Ksh.5.00 was announced on July 25, 2024; Book closure is August 30, 2024; Payment is September 27, 2024."
+    },
+    "payment_date": {
+      "value": "2024-09-27",
+      "span": "BAT Kenya Plc || Interim Dividend of Ksh.5.00 was announced on July 25, 2024; Book closure is August 30, 2024; Payment is September 27, 2024."
+    }
+  },
+  "EABL-2024-09-13-agm-entitlement-001": {
+    "status": {
+      "value": "approved",
+      "span": "2. To approve a final dividend of Kshs 6 per ordinary share for the Financial Year ended 30th June 2024, payable net of withholding tax as recommended by the Directors. The dividend will be payable on or about 28th October 2024, to Shareholders on the Register of Members as at the close of business on 16th September 2024. PASSED"
+    },
+    "amount": {
+      "value": "6",
+      "span": "2. To approve a final dividend of Kshs 6 per ordinary share for the Financial Year ended 30th June 2024, payable net of withholding tax as recommended by the Directors. The dividend will be payable on or about 28th October 2024, to Shareholders on the Register of Members as at the close of business on 16th September 2024. PASSED"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "2. To approve a final dividend of Kshs 6 per ordinary share for the Financial Year ended 30th June 2024, payable net of withholding tax as recommended by the Directors. The dividend will be payable on or about 28th October 2024, to Shareholders on the Register of Members as at the close of business on 16th September 2024. PASSED"
+    },
+    "record_date": {
+      "value": "2024-09-16",
+      "span": "2. To approve a final dividend of Kshs 6 per ordinary share for the Financial Year ended 30th June 2024, payable net of withholding tax as recommended by the Directors. The dividend will be payable on or about 28th October 2024, to Shareholders on the Register of Members as at the close of business on 16th September 2024. PASSED"
+    },
+    "payment_date": {
+      "value": "2024-10-28",
+      "span": "2. To approve a final dividend of Kshs 6 per ordinary share for the Financial Year ended 30th June 2024, payable net of withholding tax as recommended by the Directors. The dividend will be payable on or about 28th October 2024, to Shareholders on the Register of Members as at the close of business on 16th September 2024. PASSED"
+    }
+  },
+  "EABL-2025-08-20-agm-notice-001": {
+    "status": {
+      "value": "proposed",
+      "span": "b) To approve a final dividend of Kshs 5.50 per ordinary share for the financial year ended 30th June 2025, payable net of withholding tax as recommended by the Directors. The dividend will be payable on or 28h October 2025, to Shareholders on the Register of Members as at the close of business on 16th September 2025"
+    },
+    "amount": {
+      "value": "5.5",
+      "span": "b) To approve a final dividend of Kshs 5.50 per ordinary share for the financial year ended 30th June 2025, payable net of withholding tax as recommended by the Directors. The dividend will be payable on or 28h October 2025, to Shareholders on the Register of Members as at the close of business on 16th September 2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "b) To approve a final dividend of Kshs 5.50 per ordinary share for the financial year ended 30th June 2025, payable net of withholding tax as recommended by the Directors. The dividend will be payable on or 28h October 2025, to Shareholders on the Register of Members as at the close of business on 16th September 2025"
+    },
+    "record_date": {
+      "value": "2025-09-16",
+      "span": "b) To approve a final dividend of Kshs 5.50 per ordinary share for the financial year ended 30th June 2025, payable net of withholding tax as recommended by the Directors. The dividend will be payable on or 28h October 2025, to Shareholders on the Register of Members as at the close of business on 16th September 2025"
+    },
+    "payment_date": {
+      "value": "2025-10-28",
+      "span": "b) To approve a final dividend of Kshs 5.50 per ordinary share for the financial year ended 30th June 2025, payable net of withholding tax as recommended by the Directors. The dividend will be payable on or 28h October 2025, to Shareholders on the Register of Members as at the close of business on 16th September 2025"
+    }
+  },
+  "EQTY-2024-03-27-cdsc-entitlement-001": {
+    "status": {
+      "value": "proposed",
+      "span": "Equity Group Holdings Plc || Final Dividend of Ksh.4.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 29, 2024."
+    },
+    "amount": {
+      "value": "4",
+      "span": "Equity Group Holdings Plc || Final Dividend of Ksh.4.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 29, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Equity Group Holdings Plc || Final Dividend of Ksh.4.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 29, 2024."
+    },
+    "record_date": {
+      "value": "2024-05-24",
+      "span": "Equity Group Holdings Plc || Final Dividend of Ksh.4.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 29, 2024."
+    },
+    "payment_date": {
+      "value": "2024-06-29",
+      "span": "Equity Group Holdings Plc || Final Dividend of Ksh.4.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 29, 2024."
+    }
+  },
+  "EQTY-2025-06-25-agm-entitlement-001": {
+    "status": {
+      "value": "approved",
+      "span": "Shareholders approved a dividend of Kshs. 16 billion at an enhanced rate of Kshs. 4.25 per share, payable on or about 30th June 2025, to shareholders on the register as of the close of business on 23rd May 2025."
+    },
+    "amount": {
+      "value": "4.25",
+      "span": "Shareholders approved a dividend of Kshs. 16 billion at an enhanced rate of Kshs. 4.25 per share, payable on or about 30th June 2025, to shareholders on the register as of the close of business on 23rd May 2025."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Shareholders approved a dividend of Kshs. 16 billion at an enhanced rate of Kshs. 4.25 per share, payable on or about 30th June 2025, to shareholders on the register as of the close of business on 23rd May 2025."
+    },
+    "record_date": {
+      "value": "2025-05-23",
+      "span": "Shareholders approved a dividend of Kshs. 16 billion at an enhanced rate of Kshs. 4.25 per share, payable on or about 30th June 2025, to shareholders on the register as of the close of business on 23rd May 2025."
+    },
+    "payment_date": {
+      "value": "2025-06-30",
+      "span": "Shareholders approved a dividend of Kshs. 16 billion at an enhanced rate of Kshs. 4.25 per share, payable on or about 30th June 2025, to shareholders on the register as of the close of business on 23rd May 2025."
+    }
+  },
+  "EQTY-2026-03-23-nse-entitlement-001": {
+    "status": {
+      "value": "proposed",
+      "span": "Equity Group Holdings Plc Ord 0.50; KE0000000554; announced an Final Dividend of Kes.5.75 on 18-Mar-2026; Books Closure; 22-May-2026; Payment date; Subject to approval"
+    },
+    "amount": {
+      "value": "5.75",
+      "span": "Equity Group Holdings Plc Ord 0.50; KE0000000554; announced an Final Dividend of Kes.5.75 on 18-Mar-2026; Books Closure; 22-May-2026; Payment date; Subject to approval"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Equity Group Holdings Plc Ord 0.50; KE0000000554; announced an Final Dividend of Kes.5.75 on 18-Mar-2026; Books Closure; 22-May-2026; Payment date; Subject to approval"
+    },
+    "record_date": {
+      "value": "2026-05-22",
+      "span": "Equity Group Holdings Plc Ord 0.50; KE0000000554; announced an Final Dividend of Kes.5.75 on 18-Mar-2026; Books Closure; 22-May-2026; Payment date; Subject to approval"
+    }
+  },
+  "IMH-2025-11-25-nse-entitlement-001": {
+    "status": {
+      "value": "approved",
+      "span": "I&M Bank Ltd Ord 1.00; KE0000000125; announced an Interim Dividend of Kes.1.50 on 20-Nov-2025; Books Closure; 15-Dec-2025; Payment date; 14-Jan-2026"
+    },
+    "amount": {
+      "value": "1.5",
+      "span": "I&M Bank Ltd Ord 1.00; KE0000000125; announced an Interim Dividend of Kes.1.50 on 20-Nov-2025; Books Closure; 15-Dec-2025; Payment date; 14-Jan-2026"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "I&M Bank Ltd Ord 1.00; KE0000000125; announced an Interim Dividend of Kes.1.50 on 20-Nov-2025; Books Closure; 15-Dec-2025; Payment date; 14-Jan-2026"
+    },
+    "record_date": {
+      "value": "2025-12-15",
+      "span": "I&M Bank Ltd Ord 1.00; KE0000000125; announced an Interim Dividend of Kes.1.50 on 20-Nov-2025; Books Closure; 15-Dec-2025; Payment date; 14-Jan-2026"
+    },
+    "payment_date": {
+      "value": "2026-01-14",
+      "span": "I&M Bank Ltd Ord 1.00; KE0000000125; announced an Interim Dividend of Kes.1.50 on 20-Nov-2025; Books Closure; 15-Dec-2025; Payment date; 14-Jan-2026"
+    }
+  },
+  "KCB-2025-04-15-nse-entitlement-001": {
+    "status": {
+      "value": "proposed",
+      "span": "KCB Group Plc; KE0000000315; announced a Final Dividend of Kes.1.50 on 13-Mar-2025; Books Closure; 03-Apr-2025; Payment Date SUBJECT TO APPROVAL"
+    },
+    "amount": {
+      "value": "1.5",
+      "span": "KCB Group Plc; KE0000000315; announced a Final Dividend of Kes.1.50 on 13-Mar-2025; Books Closure; 03-Apr-2025; Payment Date SUBJECT TO APPROVAL"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KCB Group Plc; KE0000000315; announced a Final Dividend of Kes.1.50 on 13-Mar-2025; Books Closure; 03-Apr-2025; Payment Date SUBJECT TO APPROVAL"
+    },
+    "record_date": {
+      "value": "2025-04-03",
+      "span": "KCB Group Plc; KE0000000315; announced a Final Dividend of Kes.1.50 on 13-Mar-2025; Books Closure; 03-Apr-2025; Payment Date SUBJECT TO APPROVAL"
+    }
+  },
+  "KEGN-2024-02-16-ir-entitlement-001": {
+    "status": {
+      "value": "paid",
+      "span": "17 | 2023 Final | 30 Nov 23 | 15 Feb 24 | Kshs.0.30"
+    },
+    "amount": {
+      "value": "0.3",
+      "span": "17 | 2023 Final | 30 Nov 23 | 15 Feb 24 | Kshs.0.30"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "17 | 2023 Final | 30 Nov 23 | 15 Feb 24 | Kshs.0.30"
+    },
+    "record_date": {
+      "value": "2023-11-30",
+      "span": "17 | 2023 Final | 30 Nov 23 | 15 Feb 24 | Kshs.0.30"
+    },
+    "payment_date": {
+      "value": "2024-02-15",
+      "span": "17 | 2023 Final | 30 Nov 23 | 15 Feb 24 | Kshs.0.30"
+    }
+  },
+  "KEGN-2025-11-25-nse-entitlement-001": {
+    "status": {
+      "value": "proposed",
+      "span": "KenGen Co Plc; KE0000000547; announced a Final Dividend of Kes.0.90 on 31-Oct-2025; Books Closure; 04-Dec-2025; Payment date; 12-Feb-2026"
+    },
+    "amount": {
+      "value": "0.9",
+      "span": "KenGen Co Plc; KE0000000547; announced a Final Dividend of Kes.0.90 on 31-Oct-2025; Books Closure; 04-Dec-2025; Payment date; 12-Feb-2026"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KenGen Co Plc; KE0000000547; announced a Final Dividend of Kes.0.90 on 31-Oct-2025; Books Closure; 04-Dec-2025; Payment date; 12-Feb-2026"
+    },
+    "record_date": {
+      "value": "2025-12-04",
+      "span": "KenGen Co Plc; KE0000000547; announced a Final Dividend of Kes.0.90 on 31-Oct-2025; Books Closure; 04-Dec-2025; Payment date; 12-Feb-2026"
+    },
+    "payment_date": {
+      "value": "2026-02-12",
+      "span": "KenGen Co Plc; KE0000000547; announced a Final Dividend of Kes.0.90 on 31-Oct-2025; Books Closure; 04-Dec-2025; Payment date; 12-Feb-2026"
+    }
+  },
+  "KEGN-2026-10-29-agm-entitlement-001": {
+    "status": {
+      "value": "approved",
+      "span": "shareholders approved a first and final dividend of Ksh.0.75 a share, payment is expected on or about January 21, 2027, to shareholders on the register at the close of business on October 29, 2026."
+    },
+    "amount": {
+      "value": "0.75",
+      "span": "shareholders approved a first and final dividend of Ksh.0.75 a share, payment is expected on or about January 21, 2027, to shareholders on the register at the close of business on October 29, 2026."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "shareholders approved a first and final dividend of Ksh.0.75 a share, payment is expected on or about January 21, 2027, to shareholders on the register at the close of business on October 29, 2026."
+    },
+    "record_date": {
+      "value": "2026-10-29",
+      "span": "shareholders approved a first and final dividend of Ksh.0.75 a share, payment is expected on or about January 21, 2027, to shareholders on the register at the close of business on October 29, 2026."
+    },
+    "payment_date": {
+      "value": "2027-01-21",
+      "span": "shareholders approved a first and final dividend of Ksh.0.75 a share, payment is expected on or about January 21, 2027, to shareholders on the register at the close of business on October 29, 2026."
+    }
+  },
+  "KPLC-2025-02-28-nse-entitlement-001": {
+    "status": {
+      "value": "approved",
+      "span": "Kenya Power & Lighting Co Plc; KE0000000349; announced an Interim Dividend of Kes.0.20 on 30-Jan-2025; Books Closure; 28-Feb-2025; Payment date; 11-Apr-2025"
+    },
+    "amount": {
+      "value": "0.2",
+      "span": "Kenya Power & Lighting Co Plc; KE0000000349; announced an Interim Dividend of Kes.0.20 on 30-Jan-2025; Books Closure; 28-Feb-2025; Payment date; 11-Apr-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kenya Power & Lighting Co Plc; KE0000000349; announced an Interim Dividend of Kes.0.20 on 30-Jan-2025; Books Closure; 28-Feb-2025; Payment date; 11-Apr-2025"
+    },
+    "record_date": {
+      "value": "2025-02-28",
+      "span": "Kenya Power & Lighting Co Plc; KE0000000349; announced an Interim Dividend of Kes.0.20 on 30-Jan-2025; Books Closure; 28-Feb-2025; Payment date; 11-Apr-2025"
+    },
+    "payment_date": {
+      "value": "2025-04-11",
+      "span": "Kenya Power & Lighting Co Plc; KE0000000349; announced an Interim Dividend of Kes.0.20 on 30-Jan-2025; Books Closure; 28-Feb-2025; Payment date; 11-Apr-2025"
+    }
+  },
+  "KPLC-2026-03-23-nse-entitlement-001": {
+    "status": {
+      "value": "approved",
+      "span": "Kenya Power & Lighting Co Plc Ord 2.50; KE0000000349; announced an Interim Dividend of Kes.0.30 on 03-Feb-2026; Books Closure; 23-Feb-2026; Payment date; 27-Mar-2026"
+    },
+    "amount": {
+      "value": "0.3",
+      "span": "Kenya Power & Lighting Co Plc Ord 2.50; KE0000000349; announced an Interim Dividend of Kes.0.30 on 03-Feb-2026; Books Closure; 23-Feb-2026; Payment date; 27-Mar-2026"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kenya Power & Lighting Co Plc Ord 2.50; KE0000000349; announced an Interim Dividend of Kes.0.30 on 03-Feb-2026; Books Closure; 23-Feb-2026; Payment date; 27-Mar-2026"
+    },
+    "record_date": {
+      "value": "2026-02-23",
+      "span": "Kenya Power & Lighting Co Plc Ord 2.50; KE0000000349; announced an Interim Dividend of Kes.0.30 on 03-Feb-2026; Books Closure; 23-Feb-2026; Payment date; 27-Mar-2026"
+    },
+    "payment_date": {
+      "value": "2026-03-27",
+      "span": "Kenya Power & Lighting Co Plc Ord 2.50; KE0000000349; announced an Interim Dividend of Kes.0.30 on 03-Feb-2026; Books Closure; 23-Feb-2026; Payment date; 27-Mar-2026"
+    }
+  },
+  "SCBK-2024-08-22-cdsc-entitlement-001": {
+    "status": {
+      "value": "approved",
+      "span": "Standard Chartered Bank Plc || Interim Dividend of Ksh.8.00 announced on August 22, 2024; Book closure is September 18, 2024; Payment is October 8, 2024."
+    },
+    "amount": {
+      "value": "8",
+      "span": "Standard Chartered Bank Plc || Interim Dividend of Ksh.8.00 announced on August 22, 2024; Book closure is September 18, 2024; Payment is October 8, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Standard Chartered Bank Plc || Interim Dividend of Ksh.8.00 announced on August 22, 2024; Book closure is September 18, 2024; Payment is October 8, 2024."
+    },
+    "record_date": {
+      "value": "2024-09-18",
+      "span": "Standard Chartered Bank Plc || Interim Dividend of Ksh.8.00 announced on August 22, 2024; Book closure is September 18, 2024; Payment is October 8, 2024."
+    },
+    "payment_date": {
+      "value": "2024-10-08",
+      "span": "Standard Chartered Bank Plc || Interim Dividend of Ksh.8.00 announced on August 22, 2024; Book closure is September 18, 2024; Payment is October 8, 2024."
+    }
+  },
+  "SCOM-2024-07-25-agm-entitlement-001": {
+    "status": {
+      "value": "approved",
+      "span": "and to approve a final dividend of KShs 0.65 per share for the financial year ended 31 March 2024, payable on or about 31 August 2024 to the Shareholders on the Register of Members as at the close of business on 31 July 2024"
+    },
+    "amount": {
+      "value": "0.65",
+      "span": "and to approve a final dividend of KShs 0.65 per share for the financial year ended 31 March 2024, payable on or about 31 August 2024 to the Shareholders on the Register of Members as at the close of business on 31 July 2024"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "and to approve a final dividend of KShs 0.65 per share for the financial year ended 31 March 2024, payable on or about 31 August 2024 to the Shareholders on the Register of Members as at the close of business on 31 July 2024"
+    },
+    "record_date": {
+      "value": "2024-07-31",
+      "span": "and to approve a final dividend of KShs 0.65 per share for the financial year ended 31 March 2024, payable on or about 31 August 2024 to the Shareholders on the Register of Members as at the close of business on 31 July 2024"
+    },
+    "payment_date": {
+      "value": "2024-08-31",
+      "span": "and to approve a final dividend of KShs 0.65 per share for the financial year ended 31 March 2024, payable on or about 31 August 2024 to the Shareholders on the Register of Members as at the close of business on 31 July 2024"
+    }
+  },
+  "EABL-2023-08-22-agm-interim-001": {
+    "status": {
+      "value": "paid",
+      "span": "a) To confirm the Interim Dividend in respect of the Financial Year ended 30th June 2023, of Kshs 3.75 per ordinary share, which was paid subject to withholding tax, on or about 28th April 2023 to shareholders registered at the close of business on 16th February 2023."
+    },
+    "amount": {
+      "value": "3.75",
+      "span": "a) To confirm the Interim Dividend in respect of the Financial Year ended 30th June 2023, of Kshs 3.75 per ordinary share, which was paid subject to withholding tax, on or about 28th April 2023 to shareholders registered at the close of business on 16th February 2023."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "a) To confirm the Interim Dividend in respect of the Financial Year ended 30th June 2023, of Kshs 3.75 per ordinary share, which was paid subject to withholding tax, on or about 28th April 2023 to shareholders registered at the close of business on 16th February 2023."
+    },
+    "record_date": {
+      "value": "2023-02-16",
+      "span": "a) To confirm the Interim Dividend in respect of the Financial Year ended 30th June 2023, of Kshs 3.75 per ordinary share, which was paid subject to withholding tax, on or about 28th April 2023 to shareholders registered at the close of business on 16th February 2023."
+    },
+    "payment_date": {
+      "value": "2023-04-28",
+      "span": "a) To confirm the Interim Dividend in respect of the Financial Year ended 30th June 2023, of Kshs 3.75 per ordinary share, which was paid subject to withholding tax, on or about 28th April 2023 to shareholders registered at the close of business on 16th February 2023."
+    }
+  },
+  "EABL-2024-01-26-cdsc-interim-2024": {
+    "status": {
+      "value": "approved",
+      "span": "EABL Plc || Interim Dividend of Ksh.1.00 announced on January 26, 2024; Book closure is February 16, 2024; Payment is April 26, 2024."
+    },
+    "amount": {
+      "value": "1",
+      "span": "EABL Plc || Interim Dividend of Ksh.1.00 announced on January 26, 2024; Book closure is February 16, 2024; Payment is April 26, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "EABL Plc || Interim Dividend of Ksh.1.00 announced on January 26, 2024; Book closure is February 16, 2024; Payment is April 26, 2024."
+    },
+    "record_date": {
+      "value": "2024-02-16",
+      "span": "EABL Plc || Interim Dividend of Ksh.1.00 announced on January 26, 2024; Book closure is February 16, 2024; Payment is April 26, 2024."
+    },
+    "payment_date": {
+      "value": "2024-04-26",
+      "span": "EABL Plc || Interim Dividend of Ksh.1.00 announced on January 26, 2024; Book closure is February 16, 2024; Payment is April 26, 2024."
+    }
+  },
+  "EABL-2026-03-23-nse-interim-2026": {
+    "status": {
+      "value": "approved",
+      "span": "East African Breweries Plc Ord 2.00; KE0000000216; announced an interim Dividend of Kes.4.00 on 29-Jan-2026; Books Closure; 20-Feb-2026; Payment date; 30-Apr-2026"
+    },
+    "amount": {
+      "value": "4",
+      "span": "East African Breweries Plc Ord 2.00; KE0000000216; announced an interim Dividend of Kes.4.00 on 29-Jan-2026; Books Closure; 20-Feb-2026; Payment date; 30-Apr-2026"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "East African Breweries Plc Ord 2.00; KE0000000216; announced an interim Dividend of Kes.4.00 on 29-Jan-2026; Books Closure; 20-Feb-2026; Payment date; 30-Apr-2026"
+    },
+    "record_date": {
+      "value": "2026-02-20",
+      "span": "East African Breweries Plc Ord 2.00; KE0000000216; announced an interim Dividend of Kes.4.00 on 29-Jan-2026; Books Closure; 20-Feb-2026; Payment date; 30-Apr-2026"
+    },
+    "payment_date": {
+      "value": "2026-04-30",
+      "span": "East African Breweries Plc Ord 2.00; KE0000000216; announced an interim Dividend of Kes.4.00 on 29-Jan-2026; Books Closure; 20-Feb-2026; Payment date; 30-Apr-2026"
+    }
+  },
+  "SCOM-2024-02-22-cdsc-interim-2024": {
+    "status": {
+      "value": "approved",
+      "span": "Safaricom Plc || Interim Dividend of Ksh.0.55 announced on February 22, 2024; Book closure is March 15, 2024; Payment is March 31, 2024."
+    },
+    "amount": {
+      "value": "0.55",
+      "span": "Safaricom Plc || Interim Dividend of Ksh.0.55 announced on February 22, 2024; Book closure is March 15, 2024; Payment is March 31, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Safaricom Plc || Interim Dividend of Ksh.0.55 announced on February 22, 2024; Book closure is March 15, 2024; Payment is March 31, 2024."
+    },
+    "record_date": {
+      "value": "2024-03-15",
+      "span": "Safaricom Plc || Interim Dividend of Ksh.0.55 announced on February 22, 2024; Book closure is March 15, 2024; Payment is March 31, 2024."
+    },
+    "payment_date": {
+      "value": "2024-03-31",
+      "span": "Safaricom Plc || Interim Dividend of Ksh.0.55 announced on February 22, 2024; Book closure is March 15, 2024; Payment is March 31, 2024."
+    }
+  },
+  "SCOM-2025-02-28-nse-interim-2025": {
+    "status": {
+      "value": "approved",
+      "span": "Safaricom Plc; KE1000001402; announced an Interim Dividend of Kes.0.55 on 13-Feb-2025; Books Closure; 03-Mar-2025; Payment date; 31-Mar-2025"
+    },
+    "amount": {
+      "value": "0.55",
+      "span": "Safaricom Plc; KE1000001402; announced an Interim Dividend of Kes.0.55 on 13-Feb-2025; Books Closure; 03-Mar-2025; Payment date; 31-Mar-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Safaricom Plc; KE1000001402; announced an Interim Dividend of Kes.0.55 on 13-Feb-2025; Books Closure; 03-Mar-2025; Payment date; 31-Mar-2025"
+    },
+    "record_date": {
+      "value": "2025-03-03",
+      "span": "Safaricom Plc; KE1000001402; announced an Interim Dividend of Kes.0.55 on 13-Feb-2025; Books Closure; 03-Mar-2025; Payment date; 31-Mar-2025"
+    },
+    "payment_date": {
+      "value": "2025-03-31",
+      "span": "Safaricom Plc; KE1000001402; announced an Interim Dividend of Kes.0.55 on 13-Feb-2025; Books Closure; 03-Mar-2025; Payment date; 31-Mar-2025"
+    }
+  },
+  "SCOM-2026-03-23-nse-interim-2026": {
+    "status": {
+      "value": "approved",
+      "span": "Safaricom Plc Ord 0.05; KE1000001402; announced an interim Dividend of Kes.0.85 on 05-Feb-2026; Books Closure; 25-Feb-2026; Payment date; 31-Mar-2026"
+    },
+    "amount": {
+      "value": "0.85",
+      "span": "Safaricom Plc Ord 0.05; KE1000001402; announced an interim Dividend of Kes.0.85 on 05-Feb-2026; Books Closure; 25-Feb-2026; Payment date; 31-Mar-2026"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Safaricom Plc Ord 0.05; KE1000001402; announced an interim Dividend of Kes.0.85 on 05-Feb-2026; Books Closure; 25-Feb-2026; Payment date; 31-Mar-2026"
+    },
+    "record_date": {
+      "value": "2026-02-25",
+      "span": "Safaricom Plc Ord 0.05; KE1000001402; announced an interim Dividend of Kes.0.85 on 05-Feb-2026; Books Closure; 25-Feb-2026; Payment date; 31-Mar-2026"
+    },
+    "payment_date": {
+      "value": "2026-03-31",
+      "span": "Safaricom Plc Ord 0.05; KE1000001402; announced an interim Dividend of Kes.0.85 on 05-Feb-2026; Books Closure; 25-Feb-2026; Payment date; 31-Mar-2026"
+    }
+  },
+  "ABSA-2024-08-26-cdsc-interim-2024": {
+    "status": {
+      "value": "approved",
+      "span": "ABSA Bank Kenya Plc || Interim Dividend of Ksh.0.20 announced on August 26, 2024; Book closure is September 20, 2024; Payment is October 15, 2024."
+    },
+    "amount": {
+      "value": "0.2",
+      "span": "ABSA Bank Kenya Plc || Interim Dividend of Ksh.0.20 announced on August 26, 2024; Book closure is September 20, 2024; Payment is October 15, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "ABSA Bank Kenya Plc || Interim Dividend of Ksh.0.20 announced on August 26, 2024; Book closure is September 20, 2024; Payment is October 15, 2024."
+    },
+    "record_date": {
+      "value": "2024-09-20",
+      "span": "ABSA Bank Kenya Plc || Interim Dividend of Ksh.0.20 announced on August 26, 2024; Book closure is September 20, 2024; Payment is October 15, 2024."
+    },
+    "payment_date": {
+      "value": "2024-10-15",
+      "span": "ABSA Bank Kenya Plc || Interim Dividend of Ksh.0.20 announced on August 26, 2024; Book closure is September 20, 2024; Payment is October 15, 2024."
+    }
+  },
+  "ABSA-2026-09-01-cdsc-interim-2026": {
+    "status": {
+      "value": "approved",
+      "span": "Absa Bank Kenya | Interim | 0.50 | 18-Sep-26 | 15-Oct-26"
+    },
+    "amount": {
+      "value": "0.5",
+      "span": "Absa Bank Kenya | Interim | 0.50 | 18-Sep-26 | 15-Oct-26"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Absa Bank Kenya | Interim | 0.50 | 18-Sep-26 | 15-Oct-26"
+    },
+    "record_date": {
+      "value": "2026-09-18",
+      "span": "Absa Bank Kenya | Interim | 0.50 | 18-Sep-26 | 15-Oct-26"
+    },
+    "payment_date": {
+      "value": "2026-10-15",
+      "span": "Absa Bank Kenya | Interim | 0.50 | 18-Sep-26 | 15-Oct-26"
+    }
+  },
+  "KCB-2024-08-22-cdsc-interim-2024": {
+    "status": {
+      "value": "approved",
+      "span": "KCB Group Plc || Interim Dividend of Ksh.1.50 announced on August 22, 2024; Book closure is September 12, 2024; Payment is October 30, 2024."
+    },
+    "amount": {
+      "value": "1.5",
+      "span": "KCB Group Plc || Interim Dividend of Ksh.1.50 announced on August 22, 2024; Book closure is September 12, 2024; Payment is October 30, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KCB Group Plc || Interim Dividend of Ksh.1.50 announced on August 22, 2024; Book closure is September 12, 2024; Payment is October 30, 2024."
+    },
+    "record_date": {
+      "value": "2024-09-12",
+      "span": "KCB Group Plc || Interim Dividend of Ksh.1.50 announced on August 22, 2024; Book closure is September 12, 2024; Payment is October 30, 2024."
+    },
+    "payment_date": {
+      "value": "2024-10-30",
+      "span": "KCB Group Plc || Interim Dividend of Ksh.1.50 announced on August 22, 2024; Book closure is September 12, 2024; Payment is October 30, 2024."
+    }
+  },
+  "KCB-2026-09-01-cdsc-interim-2026": {
+    "status": {
+      "value": "approved",
+      "span": "KCB Group | Interim | 3.00 | 02-Sep-26 | 10-Nov-26"
+    },
+    "amount": {
+      "value": "3",
+      "span": "KCB Group | Interim | 3.00 | 02-Sep-26 | 10-Nov-26"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KCB Group | Interim | 3.00 | 02-Sep-26 | 10-Nov-26"
+    },
+    "record_date": {
+      "value": "2026-09-02",
+      "span": "KCB Group | Interim | 3.00 | 02-Sep-26 | 10-Nov-26"
+    },
+    "payment_date": {
+      "value": "2026-11-10",
+      "span": "KCB Group | Interim | 3.00 | 02-Sep-26 | 10-Nov-26"
+    }
+  },
+  "SBIC-2024-07-08-cdsc-interim-2024": {
+    "status": {
+      "value": "approved",
+      "span": "Stanbic Holdings Plc || Interim Dividend of Ksh.1.84 announced on July 08, 2024; Book closure is September 02, 2024; Payment is September 27, 2024."
+    },
+    "amount": {
+      "value": "1.84",
+      "span": "Stanbic Holdings Plc || Interim Dividend of Ksh.1.84 announced on July 08, 2024; Book closure is September 02, 2024; Payment is September 27, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Stanbic Holdings Plc || Interim Dividend of Ksh.1.84 announced on July 08, 2024; Book closure is September 02, 2024; Payment is September 27, 2024."
+    },
+    "record_date": {
+      "value": "2024-09-02",
+      "span": "Stanbic Holdings Plc || Interim Dividend of Ksh.1.84 announced on July 08, 2024; Book closure is September 02, 2024; Payment is September 27, 2024."
+    },
+    "payment_date": {
+      "value": "2024-09-27",
+      "span": "Stanbic Holdings Plc || Interim Dividend of Ksh.1.84 announced on July 08, 2024; Book closure is September 02, 2024; Payment is September 27, 2024."
+    }
+  },
+  "SBIC-2026-09-01-cdsc-interim-2026": {
+    "status": {
+      "value": "approved",
+      "span": "Stanbic Holdings | Interim | 1.64 | 01-Sep-26 | 05-Oct-26"
+    },
+    "amount": {
+      "value": "1.64",
+      "span": "Stanbic Holdings | Interim | 1.64 | 01-Sep-26 | 05-Oct-26"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Stanbic Holdings | Interim | 1.64 | 01-Sep-26 | 05-Oct-26"
+    },
+    "record_date": {
+      "value": "2026-09-01",
+      "span": "Stanbic Holdings | Interim | 1.64 | 01-Sep-26 | 05-Oct-26"
+    },
+    "payment_date": {
+      "value": "2026-10-05",
+      "span": "Stanbic Holdings | Interim | 1.64 | 01-Sep-26 | 05-Oct-26"
+    }
+  },
+  "IMH-2024-11-20-cdsc-interim-2024": {
+    "status": {
+      "value": "approved",
+      "span": "I&M Group Plc || Interim Dividend of Ksh.1.30 announced on November 20, 2024; Book closure is December 16, 2024; Payment is January 14, 2025."
+    },
+    "amount": {
+      "value": "1.3",
+      "span": "I&M Group Plc || Interim Dividend of Ksh.1.30 announced on November 20, 2024; Book closure is December 16, 2024; Payment is January 14, 2025."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "I&M Group Plc || Interim Dividend of Ksh.1.30 announced on November 20, 2024; Book closure is December 16, 2024; Payment is January 14, 2025."
+    },
+    "record_date": {
+      "value": "2024-12-16",
+      "span": "I&M Group Plc || Interim Dividend of Ksh.1.30 announced on November 20, 2024; Book closure is December 16, 2024; Payment is January 14, 2025."
+    },
+    "payment_date": {
+      "value": "2025-01-14",
+      "span": "I&M Group Plc || Interim Dividend of Ksh.1.30 announced on November 20, 2024; Book closure is December 16, 2024; Payment is January 14, 2025."
+    }
+  },
+  "COOP-2025-11-25-nse-interim-2025": {
+    "status": {
+      "value": "approved",
+      "span": "Co-operative Bank Ltd Ord 1.00; KE1000001568; announced an Interim Dividend of Kes.1.00 on 13-Nov-2025; Books Closure; 26-Nov-2025; Payment date; 04-Dec-2025"
+    },
+    "amount": {
+      "value": "1",
+      "span": "Co-operative Bank Ltd Ord 1.00; KE1000001568; announced an Interim Dividend of Kes.1.00 on 13-Nov-2025; Books Closure; 26-Nov-2025; Payment date; 04-Dec-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Co-operative Bank Ltd Ord 1.00; KE1000001568; announced an Interim Dividend of Kes.1.00 on 13-Nov-2025; Books Closure; 26-Nov-2025; Payment date; 04-Dec-2025"
+    },
+    "record_date": {
+      "value": "2025-11-26",
+      "span": "Co-operative Bank Ltd Ord 1.00; KE1000001568; announced an Interim Dividend of Kes.1.00 on 13-Nov-2025; Books Closure; 26-Nov-2025; Payment date; 04-Dec-2025"
+    },
+    "payment_date": {
+      "value": "2025-12-04",
+      "span": "Co-operative Bank Ltd Ord 1.00; KE1000001568; announced an Interim Dividend of Kes.1.00 on 13-Nov-2025; Books Closure; 26-Nov-2025; Payment date; 04-Dec-2025"
+    }
+  },
+  "ABSA-2024-03-18-cdsc-final-2023-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "ABSA Bank Kenya Plc || Final Dividend of Ksh.1.35 announced on March 18, 2024; Book closure is April 30, 2024; Payment is May 23, 2024."
+    },
+    "amount": {
+      "value": "1.35",
+      "span": "ABSA Bank Kenya Plc || Final Dividend of Ksh.1.35 announced on March 18, 2024; Book closure is April 30, 2024; Payment is May 23, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "ABSA Bank Kenya Plc || Final Dividend of Ksh.1.35 announced on March 18, 2024; Book closure is April 30, 2024; Payment is May 23, 2024."
+    },
+    "record_date": {
+      "value": "2024-04-30",
+      "span": "ABSA Bank Kenya Plc || Final Dividend of Ksh.1.35 announced on March 18, 2024; Book closure is April 30, 2024; Payment is May 23, 2024."
+    },
+    "payment_date": {
+      "value": "2024-05-23",
+      "span": "ABSA Bank Kenya Plc || Final Dividend of Ksh.1.35 announced on March 18, 2024; Book closure is April 30, 2024; Payment is May 23, 2024."
+    }
+  },
+  "ABSA-2024-05-23-cdsc-final-2023-paid": {
+    "status": {
+      "value": "paid",
+      "span": "PAST PAYMENTS :: ABSA Bank Kenya Plc || Final Dividend of Ksh.1.35 announced on March 18, 2024; Book closure is April 30, 2024; Payment is May 23, 2024."
+    },
+    "amount": {
+      "value": "1.35",
+      "span": "PAST PAYMENTS :: ABSA Bank Kenya Plc || Final Dividend of Ksh.1.35 announced on March 18, 2024; Book closure is April 30, 2024; Payment is May 23, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "PAST PAYMENTS :: ABSA Bank Kenya Plc || Final Dividend of Ksh.1.35 announced on March 18, 2024; Book closure is April 30, 2024; Payment is May 23, 2024."
+    },
+    "record_date": {
+      "value": "2024-04-30",
+      "span": "PAST PAYMENTS :: ABSA Bank Kenya Plc || Final Dividend of Ksh.1.35 announced on March 18, 2024; Book closure is April 30, 2024; Payment is May 23, 2024."
+    },
+    "payment_date": {
+      "value": "2024-05-23",
+      "span": "PAST PAYMENTS :: ABSA Bank Kenya Plc || Final Dividend of Ksh.1.35 announced on March 18, 2024; Book closure is April 30, 2024; Payment is May 23, 2024."
+    }
+  },
+  "ABSA-2025-04-15-nse-final-2024-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "ABSA Bank Kenya; KE0000000067; announced a Final Dividend of Kes.1.55 on 20-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 22-May-2025"
+    },
+    "amount": {
+      "value": "1.55",
+      "span": "ABSA Bank Kenya; KE0000000067; announced a Final Dividend of Kes.1.55 on 20-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 22-May-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "ABSA Bank Kenya; KE0000000067; announced a Final Dividend of Kes.1.55 on 20-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 22-May-2025"
+    },
+    "record_date": {
+      "value": "2025-04-30",
+      "span": "ABSA Bank Kenya; KE0000000067; announced a Final Dividend of Kes.1.55 on 20-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 22-May-2025"
+    },
+    "payment_date": {
+      "value": "2025-05-22",
+      "span": "ABSA Bank Kenya; KE0000000067; announced a Final Dividend of Kes.1.55 on 20-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 22-May-2025"
+    }
+  },
+  "ABSA-2025-05-22-nse-final-2024-paid": {
+    "status": {
+      "value": "paid",
+      "span": "ABSA Bank Kenya; KE0000000067; announced a Final Dividend of Kes.1.55 on 20-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 22-May-2025"
+    },
+    "amount": {
+      "value": "1.55",
+      "span": "ABSA Bank Kenya; KE0000000067; announced a Final Dividend of Kes.1.55 on 20-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 22-May-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "ABSA Bank Kenya; KE0000000067; announced a Final Dividend of Kes.1.55 on 20-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 22-May-2025"
+    },
+    "record_date": {
+      "value": "2025-04-30",
+      "span": "ABSA Bank Kenya; KE0000000067; announced a Final Dividend of Kes.1.55 on 20-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 22-May-2025"
+    },
+    "payment_date": {
+      "value": "2025-05-22",
+      "span": "ABSA Bank Kenya; KE0000000067; announced a Final Dividend of Kes.1.55 on 20-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 22-May-2025"
+    }
+  },
+  "COOP-2024-03-21-cdsc-final-2023-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "Co-operative Bank of Kenya || First and Final Dividend of Ksh.1.50 announced on March 21, 2024; Book closure is April 29, 2024; Payment is June 10, 2024."
+    },
+    "amount": {
+      "value": "1.5",
+      "span": "Co-operative Bank of Kenya || First and Final Dividend of Ksh.1.50 announced on March 21, 2024; Book closure is April 29, 2024; Payment is June 10, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Co-operative Bank of Kenya || First and Final Dividend of Ksh.1.50 announced on March 21, 2024; Book closure is April 29, 2024; Payment is June 10, 2024."
+    },
+    "record_date": {
+      "value": "2024-04-29",
+      "span": "Co-operative Bank of Kenya || First and Final Dividend of Ksh.1.50 announced on March 21, 2024; Book closure is April 29, 2024; Payment is June 10, 2024."
+    },
+    "payment_date": {
+      "value": "2024-06-10",
+      "span": "Co-operative Bank of Kenya || First and Final Dividend of Ksh.1.50 announced on March 21, 2024; Book closure is April 29, 2024; Payment is June 10, 2024."
+    }
+  },
+  "COOP-2024-06-10-cdsc-final-2023-paid": {
+    "status": {
+      "value": "paid",
+      "span": "PAST PAYMENTS :: Co-operative Bank of Kenya || First and Final Dividend of Ksh.1.50 announced on March 21, 2024; Book closure is April 29, 2024; Payment is June 10, 2024."
+    },
+    "amount": {
+      "value": "1.5",
+      "span": "PAST PAYMENTS :: Co-operative Bank of Kenya || First and Final Dividend of Ksh.1.50 announced on March 21, 2024; Book closure is April 29, 2024; Payment is June 10, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "PAST PAYMENTS :: Co-operative Bank of Kenya || First and Final Dividend of Ksh.1.50 announced on March 21, 2024; Book closure is April 29, 2024; Payment is June 10, 2024."
+    },
+    "record_date": {
+      "value": "2024-04-29",
+      "span": "PAST PAYMENTS :: Co-operative Bank of Kenya || First and Final Dividend of Ksh.1.50 announced on March 21, 2024; Book closure is April 29, 2024; Payment is June 10, 2024."
+    },
+    "payment_date": {
+      "value": "2024-06-10",
+      "span": "PAST PAYMENTS :: Co-operative Bank of Kenya || First and Final Dividend of Ksh.1.50 announced on March 21, 2024; Book closure is April 29, 2024; Payment is June 10, 2024."
+    }
+  },
+  "COOP-2025-04-15-nse-final-2024-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "The Co-operative Bank of Kenya Ltd; KE1000001568; announced a Final Dividend of Kes.1.50 on 20-Mar-2025; Books Closure; 28-Apr-2025; Payment Date 10-Jun-2025"
+    },
+    "amount": {
+      "value": "1.5",
+      "span": "The Co-operative Bank of Kenya Ltd; KE1000001568; announced a Final Dividend of Kes.1.50 on 20-Mar-2025; Books Closure; 28-Apr-2025; Payment Date 10-Jun-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "The Co-operative Bank of Kenya Ltd; KE1000001568; announced a Final Dividend of Kes.1.50 on 20-Mar-2025; Books Closure; 28-Apr-2025; Payment Date 10-Jun-2025"
+    },
+    "record_date": {
+      "value": "2025-04-28",
+      "span": "The Co-operative Bank of Kenya Ltd; KE1000001568; announced a Final Dividend of Kes.1.50 on 20-Mar-2025; Books Closure; 28-Apr-2025; Payment Date 10-Jun-2025"
+    },
+    "payment_date": {
+      "value": "2025-06-10",
+      "span": "The Co-operative Bank of Kenya Ltd; KE1000001568; announced a Final Dividend of Kes.1.50 on 20-Mar-2025; Books Closure; 28-Apr-2025; Payment Date 10-Jun-2025"
+    }
+  },
+  "COOP-2025-06-10-nse-final-2024-paid": {
+    "status": {
+      "value": "paid",
+      "span": "over the dividend of Ksh. 1.50 per share paid in the year 2024; Books Closure; 28-Apr-2025; Payment Date 10-Jun-2025"
+    },
+    "amount": {
+      "value": "1.5",
+      "span": "over the dividend of Ksh. 1.50 per share paid in the year 2024; Books Closure; 28-Apr-2025; Payment Date 10-Jun-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "over the dividend of Ksh. 1.50 per share paid in the year 2024; Books Closure; 28-Apr-2025; Payment Date 10-Jun-2025"
+    },
+    "record_date": {
+      "value": "2025-04-28",
+      "span": "over the dividend of Ksh. 1.50 per share paid in the year 2024; Books Closure; 28-Apr-2025; Payment Date 10-Jun-2025"
+    },
+    "payment_date": {
+      "value": "2025-06-10",
+      "span": "over the dividend of Ksh. 1.50 per share paid in the year 2024; Books Closure; 28-Apr-2025; Payment Date 10-Jun-2025"
+    }
+  },
+  "NCBA-2024-03-27-cdsc-final-2023-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "NCBA Group Plc || Final Dividend of Ksh.3.00 announced on March 27, 2024; Book closure is April 30, 2024; Payment is May 29, 2024."
+    },
+    "amount": {
+      "value": "3",
+      "span": "NCBA Group Plc || Final Dividend of Ksh.3.00 announced on March 27, 2024; Book closure is April 30, 2024; Payment is May 29, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "NCBA Group Plc || Final Dividend of Ksh.3.00 announced on March 27, 2024; Book closure is April 30, 2024; Payment is May 29, 2024."
+    },
+    "record_date": {
+      "value": "2024-04-30",
+      "span": "NCBA Group Plc || Final Dividend of Ksh.3.00 announced on March 27, 2024; Book closure is April 30, 2024; Payment is May 29, 2024."
+    },
+    "payment_date": {
+      "value": "2024-05-29",
+      "span": "NCBA Group Plc || Final Dividend of Ksh.3.00 announced on March 27, 2024; Book closure is April 30, 2024; Payment is May 29, 2024."
+    }
+  },
+  "NCBA-2024-05-29-cdsc-final-2023-paid": {
+    "status": {
+      "value": "paid",
+      "span": "PAST PAYMENTS :: NCBA Group Plc || Final Dividend of Ksh.3.00 announced on March 27, 2024; Book closure is April 30, 2024; Payment is May 29, 2024."
+    },
+    "amount": {
+      "value": "3",
+      "span": "PAST PAYMENTS :: NCBA Group Plc || Final Dividend of Ksh.3.00 announced on March 27, 2024; Book closure is April 30, 2024; Payment is May 29, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "PAST PAYMENTS :: NCBA Group Plc || Final Dividend of Ksh.3.00 announced on March 27, 2024; Book closure is April 30, 2024; Payment is May 29, 2024."
+    },
+    "record_date": {
+      "value": "2024-04-30",
+      "span": "PAST PAYMENTS :: NCBA Group Plc || Final Dividend of Ksh.3.00 announced on March 27, 2024; Book closure is April 30, 2024; Payment is May 29, 2024."
+    },
+    "payment_date": {
+      "value": "2024-05-29",
+      "span": "PAST PAYMENTS :: NCBA Group Plc || Final Dividend of Ksh.3.00 announced on March 27, 2024; Book closure is April 30, 2024; Payment is May 29, 2024."
+    }
+  },
+  "NCBA-2025-04-15-nse-final-2024-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "NCBA Group Plc; KE0000000406; announced a Final Dividend of Kes.3.25 on 26-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "amount": {
+      "value": "3.25",
+      "span": "NCBA Group Plc; KE0000000406; announced a Final Dividend of Kes.3.25 on 26-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "NCBA Group Plc; KE0000000406; announced a Final Dividend of Kes.3.25 on 26-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "record_date": {
+      "value": "2025-04-30",
+      "span": "NCBA Group Plc; KE0000000406; announced a Final Dividend of Kes.3.25 on 26-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "payment_date": {
+      "value": "2025-05-28",
+      "span": "NCBA Group Plc; KE0000000406; announced a Final Dividend of Kes.3.25 on 26-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    }
+  },
+  "NCBA-2025-05-28-nse-final-2024-paid": {
+    "status": {
+      "value": "paid",
+      "span": "NCBA Group Plc; KE0000000406; announced a Final Dividend of Kes.3.25 on 26-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "amount": {
+      "value": "3.25",
+      "span": "NCBA Group Plc; KE0000000406; announced a Final Dividend of Kes.3.25 on 26-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "NCBA Group Plc; KE0000000406; announced a Final Dividend of Kes.3.25 on 26-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "record_date": {
+      "value": "2025-04-30",
+      "span": "NCBA Group Plc; KE0000000406; announced a Final Dividend of Kes.3.25 on 26-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "payment_date": {
+      "value": "2025-05-28",
+      "span": "NCBA Group Plc; KE0000000406; announced a Final Dividend of Kes.3.25 on 26-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    }
+  },
+  "SBIC-2024-03-06-cdsc-final-2023-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "Stanbic Holdings Plc || Final Dividend of Ksh.14.20 announced on March 06, 2024; Book closure is May 17, 2024; Payment is June 6, 2024."
+    },
+    "amount": {
+      "value": "14.2",
+      "span": "Stanbic Holdings Plc || Final Dividend of Ksh.14.20 announced on March 06, 2024; Book closure is May 17, 2024; Payment is June 6, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Stanbic Holdings Plc || Final Dividend of Ksh.14.20 announced on March 06, 2024; Book closure is May 17, 2024; Payment is June 6, 2024."
+    },
+    "record_date": {
+      "value": "2024-05-17",
+      "span": "Stanbic Holdings Plc || Final Dividend of Ksh.14.20 announced on March 06, 2024; Book closure is May 17, 2024; Payment is June 6, 2024."
+    },
+    "payment_date": {
+      "value": "2024-06-06",
+      "span": "Stanbic Holdings Plc || Final Dividend of Ksh.14.20 announced on March 06, 2024; Book closure is May 17, 2024; Payment is June 6, 2024."
+    }
+  },
+  "SBIC-2024-06-06-cdsc-final-2023-paid": {
+    "status": {
+      "value": "paid",
+      "span": "PAST PAYMENTS :: Stanbic Holdings Plc || Final Dividend of Ksh.14.20 announced on March 06, 2024; Book closure is May 17, 2024; Payment is June 6, 2024."
+    },
+    "amount": {
+      "value": "14.2",
+      "span": "PAST PAYMENTS :: Stanbic Holdings Plc || Final Dividend of Ksh.14.20 announced on March 06, 2024; Book closure is May 17, 2024; Payment is June 6, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "PAST PAYMENTS :: Stanbic Holdings Plc || Final Dividend of Ksh.14.20 announced on March 06, 2024; Book closure is May 17, 2024; Payment is June 6, 2024."
+    },
+    "record_date": {
+      "value": "2024-05-17",
+      "span": "PAST PAYMENTS :: Stanbic Holdings Plc || Final Dividend of Ksh.14.20 announced on March 06, 2024; Book closure is May 17, 2024; Payment is June 6, 2024."
+    },
+    "payment_date": {
+      "value": "2024-06-06",
+      "span": "PAST PAYMENTS :: Stanbic Holdings Plc || Final Dividend of Ksh.14.20 announced on March 06, 2024; Book closure is May 17, 2024; Payment is June 6, 2024."
+    }
+  },
+  "DTK-2024-03-27-cdsc-final-2023-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "Diamond Trust Bank Kenya Ltd || Final Dividend of Ksh.6.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 28, 2024."
+    },
+    "amount": {
+      "value": "6",
+      "span": "Diamond Trust Bank Kenya Ltd || Final Dividend of Ksh.6.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 28, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Diamond Trust Bank Kenya Ltd || Final Dividend of Ksh.6.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 28, 2024."
+    },
+    "record_date": {
+      "value": "2024-05-24",
+      "span": "Diamond Trust Bank Kenya Ltd || Final Dividend of Ksh.6.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 28, 2024."
+    },
+    "payment_date": {
+      "value": "2024-06-28",
+      "span": "Diamond Trust Bank Kenya Ltd || Final Dividend of Ksh.6.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 28, 2024."
+    }
+  },
+  "DTK-2024-06-28-cdsc-final-2023-paid": {
+    "status": {
+      "value": "paid",
+      "span": "PAST PAYMENTS :: Diamond Trust Bank Kenya Ltd || Final Dividend of Ksh.6.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 28, 2024."
+    },
+    "amount": {
+      "value": "6",
+      "span": "PAST PAYMENTS :: Diamond Trust Bank Kenya Ltd || Final Dividend of Ksh.6.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 28, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "PAST PAYMENTS :: Diamond Trust Bank Kenya Ltd || Final Dividend of Ksh.6.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 28, 2024."
+    },
+    "record_date": {
+      "value": "2024-05-24",
+      "span": "PAST PAYMENTS :: Diamond Trust Bank Kenya Ltd || Final Dividend of Ksh.6.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 28, 2024."
+    },
+    "payment_date": {
+      "value": "2024-06-28",
+      "span": "PAST PAYMENTS :: Diamond Trust Bank Kenya Ltd || Final Dividend of Ksh.6.00 announced on March 27, 2024; Book closure is May 24, 2024; Payment is June 28, 2024."
+    }
+  },
+  "DTK-2025-04-15-nse-final-2024-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "Diamond Trust Bank Kenya Ltd; KE0000000158; announced a Final Dividend of Kes.7.00 on 26-Mar-2025; Books Closure; 23-May-2025; Payment date; 27-Jun-2025"
+    },
+    "amount": {
+      "value": "7",
+      "span": "Diamond Trust Bank Kenya Ltd; KE0000000158; announced a Final Dividend of Kes.7.00 on 26-Mar-2025; Books Closure; 23-May-2025; Payment date; 27-Jun-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Diamond Trust Bank Kenya Ltd; KE0000000158; announced a Final Dividend of Kes.7.00 on 26-Mar-2025; Books Closure; 23-May-2025; Payment date; 27-Jun-2025"
+    },
+    "record_date": {
+      "value": "2025-05-23",
+      "span": "Diamond Trust Bank Kenya Ltd; KE0000000158; announced a Final Dividend of Kes.7.00 on 26-Mar-2025; Books Closure; 23-May-2025; Payment date; 27-Jun-2025"
+    },
+    "payment_date": {
+      "value": "2025-06-27",
+      "span": "Diamond Trust Bank Kenya Ltd; KE0000000158; announced a Final Dividend of Kes.7.00 on 26-Mar-2025; Books Closure; 23-May-2025; Payment date; 27-Jun-2025"
+    }
+  },
+  "DTK-2025-06-27-nse-final-2024-paid": {
+    "status": {
+      "value": "paid",
+      "span": "Diamond Trust Bank Kenya Ltd; KE0000000158; announced a Final Dividend of Kes.7.00 on 26-Mar-2025; Books Closure; 23-May-2025; Payment date; 27-Jun-2025"
+    },
+    "amount": {
+      "value": "7",
+      "span": "Diamond Trust Bank Kenya Ltd; KE0000000158; announced a Final Dividend of Kes.7.00 on 26-Mar-2025; Books Closure; 23-May-2025; Payment date; 27-Jun-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Diamond Trust Bank Kenya Ltd; KE0000000158; announced a Final Dividend of Kes.7.00 on 26-Mar-2025; Books Closure; 23-May-2025; Payment date; 27-Jun-2025"
+    },
+    "record_date": {
+      "value": "2025-05-23",
+      "span": "Diamond Trust Bank Kenya Ltd; KE0000000158; announced a Final Dividend of Kes.7.00 on 26-Mar-2025; Books Closure; 23-May-2025; Payment date; 27-Jun-2025"
+    },
+    "payment_date": {
+      "value": "2025-06-27",
+      "span": "Diamond Trust Bank Kenya Ltd; KE0000000158; announced a Final Dividend of Kes.7.00 on 26-Mar-2025; Books Closure; 23-May-2025; Payment date; 27-Jun-2025"
+    }
+  },
+  "SCBK-2024-03-12-cdsc-final-2023-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "Standard Chartered Bank Kenya Ltd || Final Dividend of Ksh.23.00 announced on March 12, 2024; Book closure is April 19, 2024; Payment is May 30, 2024."
+    },
+    "amount": {
+      "value": "23",
+      "span": "Standard Chartered Bank Kenya Ltd || Final Dividend of Ksh.23.00 announced on March 12, 2024; Book closure is April 19, 2024; Payment is May 30, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Standard Chartered Bank Kenya Ltd || Final Dividend of Ksh.23.00 announced on March 12, 2024; Book closure is April 19, 2024; Payment is May 30, 2024."
+    },
+    "record_date": {
+      "value": "2024-04-19",
+      "span": "Standard Chartered Bank Kenya Ltd || Final Dividend of Ksh.23.00 announced on March 12, 2024; Book closure is April 19, 2024; Payment is May 30, 2024."
+    },
+    "payment_date": {
+      "value": "2024-05-30",
+      "span": "Standard Chartered Bank Kenya Ltd || Final Dividend of Ksh.23.00 announced on March 12, 2024; Book closure is April 19, 2024; Payment is May 30, 2024."
+    }
+  },
+  "SCBK-2024-05-30-cdsc-final-2023-paid": {
+    "status": {
+      "value": "paid",
+      "span": "PAST PAYMENTS :: Standard Chartered Bank Kenya Ltd || Final Dividend of Ksh.23.00 announced on March 12, 2024; Book closure is April 19, 2024; Payment is May 30, 2024."
+    },
+    "amount": {
+      "value": "23",
+      "span": "PAST PAYMENTS :: Standard Chartered Bank Kenya Ltd || Final Dividend of Ksh.23.00 announced on March 12, 2024; Book closure is April 19, 2024; Payment is May 30, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "PAST PAYMENTS :: Standard Chartered Bank Kenya Ltd || Final Dividend of Ksh.23.00 announced on March 12, 2024; Book closure is April 19, 2024; Payment is May 30, 2024."
+    },
+    "record_date": {
+      "value": "2024-04-19",
+      "span": "PAST PAYMENTS :: Standard Chartered Bank Kenya Ltd || Final Dividend of Ksh.23.00 announced on March 12, 2024; Book closure is April 19, 2024; Payment is May 30, 2024."
+    },
+    "payment_date": {
+      "value": "2024-05-30",
+      "span": "PAST PAYMENTS :: Standard Chartered Bank Kenya Ltd || Final Dividend of Ksh.23.00 announced on March 12, 2024; Book closure is April 19, 2024; Payment is May 30, 2024."
+    }
+  },
+  "SCBK-2025-04-15-nse-final-2024-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "Standard Chartered Bank Ltd; KE0000000448; announced a Final Dividend of Kes.37.00 on 19-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "amount": {
+      "value": "37",
+      "span": "Standard Chartered Bank Ltd; KE0000000448; announced a Final Dividend of Kes.37.00 on 19-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Standard Chartered Bank Ltd; KE0000000448; announced a Final Dividend of Kes.37.00 on 19-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "record_date": {
+      "value": "2025-04-30",
+      "span": "Standard Chartered Bank Ltd; KE0000000448; announced a Final Dividend of Kes.37.00 on 19-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "payment_date": {
+      "value": "2025-05-28",
+      "span": "Standard Chartered Bank Ltd; KE0000000448; announced a Final Dividend of Kes.37.00 on 19-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    }
+  },
+  "SCBK-2025-05-28-nse-final-2024-paid": {
+    "status": {
+      "value": "paid",
+      "span": "Standard Chartered Bank Ltd; KE0000000448; announced a Final Dividend of Kes.37.00 on 19-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "amount": {
+      "value": "37",
+      "span": "Standard Chartered Bank Ltd; KE0000000448; announced a Final Dividend of Kes.37.00 on 19-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Standard Chartered Bank Ltd; KE0000000448; announced a Final Dividend of Kes.37.00 on 19-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "record_date": {
+      "value": "2025-04-30",
+      "span": "Standard Chartered Bank Ltd; KE0000000448; announced a Final Dividend of Kes.37.00 on 19-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    },
+    "payment_date": {
+      "value": "2025-05-28",
+      "span": "Standard Chartered Bank Ltd; KE0000000448; announced a Final Dividend of Kes.37.00 on 19-Mar-2025; Books Closure; 30-Apr-2025; Payment Date 28-May-2025"
+    }
+  },
+  "BAT-2024-02-15-cdsc-final-2023-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "BAT Kenya Plc || Final Dividend of Ksh.45.00 announced on February 15, 2024; Book closure is May 24, 2024; Payment is June 26, 2024."
+    },
+    "amount": {
+      "value": "45",
+      "span": "BAT Kenya Plc || Final Dividend of Ksh.45.00 announced on February 15, 2024; Book closure is May 24, 2024; Payment is June 26, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "BAT Kenya Plc || Final Dividend of Ksh.45.00 announced on February 15, 2024; Book closure is May 24, 2024; Payment is June 26, 2024."
+    },
+    "record_date": {
+      "value": "2024-05-24",
+      "span": "BAT Kenya Plc || Final Dividend of Ksh.45.00 announced on February 15, 2024; Book closure is May 24, 2024; Payment is June 26, 2024."
+    },
+    "payment_date": {
+      "value": "2024-06-26",
+      "span": "BAT Kenya Plc || Final Dividend of Ksh.45.00 announced on February 15, 2024; Book closure is May 24, 2024; Payment is June 26, 2024."
+    }
+  },
+  "BAT-2024-06-26-cdsc-final-2023-paid": {
+    "status": {
+      "value": "paid",
+      "span": "PAST PAYMENTS :: BAT Kenya Plc || Final Dividend of Ksh.45.00 announced on February 15, 2024; Book closure is May 24, 2024; Payment is June 26, 2024."
+    },
+    "amount": {
+      "value": "45",
+      "span": "PAST PAYMENTS :: BAT Kenya Plc || Final Dividend of Ksh.45.00 announced on February 15, 2024; Book closure is May 24, 2024; Payment is June 26, 2024."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "PAST PAYMENTS :: BAT Kenya Plc || Final Dividend of Ksh.45.00 announced on February 15, 2024; Book closure is May 24, 2024; Payment is June 26, 2024."
+    },
+    "record_date": {
+      "value": "2024-05-24",
+      "span": "PAST PAYMENTS :: BAT Kenya Plc || Final Dividend of Ksh.45.00 announced on February 15, 2024; Book closure is May 24, 2024; Payment is June 26, 2024."
+    },
+    "payment_date": {
+      "value": "2024-06-26",
+      "span": "PAST PAYMENTS :: BAT Kenya Plc || Final Dividend of Ksh.45.00 announced on February 15, 2024; Book closure is May 24, 2024; Payment is June 26, 2024."
+    }
+  },
+  "BAT-2025-04-15-nse-final-2024-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "BAT Plc; KE0000000075; announced a Final Dividend of Kes.45.00 on 24-Feb-2025; Books Closure; 23-May-2025; Payment date; 25-Jun-2025"
+    },
+    "amount": {
+      "value": "45",
+      "span": "BAT Plc; KE0000000075; announced a Final Dividend of Kes.45.00 on 24-Feb-2025; Books Closure; 23-May-2025; Payment date; 25-Jun-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "BAT Plc; KE0000000075; announced a Final Dividend of Kes.45.00 on 24-Feb-2025; Books Closure; 23-May-2025; Payment date; 25-Jun-2025"
+    },
+    "record_date": {
+      "value": "2025-05-23",
+      "span": "BAT Plc; KE0000000075; announced a Final Dividend of Kes.45.00 on 24-Feb-2025; Books Closure; 23-May-2025; Payment date; 25-Jun-2025"
+    },
+    "payment_date": {
+      "value": "2025-06-25",
+      "span": "BAT Plc; KE0000000075; announced a Final Dividend of Kes.45.00 on 24-Feb-2025; Books Closure; 23-May-2025; Payment date; 25-Jun-2025"
+    }
+  },
+  "BAT-2025-06-25-nse-final-2024-paid": {
+    "status": {
+      "value": "paid",
+      "span": "BAT Plc; KE0000000075; announced a Final Dividend of Kes.45.00 on 24-Feb-2025; Books Closure; 23-May-2025; Payment date; 25-Jun-2025"
+    },
+    "amount": {
+      "value": "45",
+      "span": "BAT Plc; KE0000000075; announced a Final Dividend of Kes.45.00 on 24-Feb-2025; Books Closure; 23-May-2025; Payment date; 25-Jun-2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "BAT Plc; KE0000000075; announced a Final Dividend of Kes.45.00 on 24-Feb-2025; Books Closure; 23-May-2025; Payment date; 25-Jun-2025"
+    },
+    "record_date": {
+      "value": "2025-05-23",
+      "span": "BAT Plc; KE0000000075; announced a Final Dividend of Kes.45.00 on 24-Feb-2025; Books Closure; 23-May-2025; Payment date; 25-Jun-2025"
+    },
+    "payment_date": {
+      "value": "2025-06-25",
+      "span": "BAT Plc; KE0000000075; announced a Final Dividend of Kes.45.00 on 24-Feb-2025; Books Closure; 23-May-2025; Payment date; 25-Jun-2025"
+    }
+  },
+  "IMH-2025-04-15-nse-final-2024-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "I&M Group Plc; KKE0000000125; announced a Final Dividend of Kes.1.70 on 26-Mar-2025; Books Closure; 16-Apr-2025; Payment Date; 22-May 2025"
+    },
+    "amount": {
+      "value": "1.7",
+      "span": "I&M Group Plc; KKE0000000125; announced a Final Dividend of Kes.1.70 on 26-Mar-2025; Books Closure; 16-Apr-2025; Payment Date; 22-May 2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "I&M Group Plc; KKE0000000125; announced a Final Dividend of Kes.1.70 on 26-Mar-2025; Books Closure; 16-Apr-2025; Payment Date; 22-May 2025"
+    },
+    "record_date": {
+      "value": "2025-04-16",
+      "span": "I&M Group Plc; KKE0000000125; announced a Final Dividend of Kes.1.70 on 26-Mar-2025; Books Closure; 16-Apr-2025; Payment Date; 22-May 2025"
+    },
+    "payment_date": {
+      "value": "2025-05-22",
+      "span": "I&M Group Plc; KKE0000000125; announced a Final Dividend of Kes.1.70 on 26-Mar-2025; Books Closure; 16-Apr-2025; Payment Date; 22-May 2025"
+    }
+  },
+  "IMH-2025-05-22-nse-final-2024-paid": {
+    "status": {
+      "value": "paid",
+      "span": "I&M Group Plc; KKE0000000125; announced a Final Dividend of Kes.1.70 on 26-Mar-2025; Books Closure; 16-Apr-2025; Payment Date; 22-May 2025"
+    },
+    "amount": {
+      "value": "1.7",
+      "span": "I&M Group Plc; KKE0000000125; announced a Final Dividend of Kes.1.70 on 26-Mar-2025; Books Closure; 16-Apr-2025; Payment Date; 22-May 2025"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "I&M Group Plc; KKE0000000125; announced a Final Dividend of Kes.1.70 on 26-Mar-2025; Books Closure; 16-Apr-2025; Payment Date; 22-May 2025"
+    },
+    "record_date": {
+      "value": "2025-04-16",
+      "span": "I&M Group Plc; KKE0000000125; announced a Final Dividend of Kes.1.70 on 26-Mar-2025; Books Closure; 16-Apr-2025; Payment Date; 22-May 2025"
+    },
+    "payment_date": {
+      "value": "2025-05-22",
+      "span": "I&M Group Plc; KKE0000000125; announced a Final Dividend of Kes.1.70 on 26-Mar-2025; Books Closure; 16-Apr-2025; Payment Date; 22-May 2025"
+    }
+  },
+  "KEGN-2024-10-29-cdsc-final-2024-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "Kengen Plc || First and Final Dividend of Ksh.0.65 announced on October 29, 2024; Book closure November 28, 2024; Payment is February 13, 2025."
+    },
+    "amount": {
+      "value": "0.65",
+      "span": "Kengen Plc || First and Final Dividend of Ksh.0.65 announced on October 29, 2024; Book closure November 28, 2024; Payment is February 13, 2025."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kengen Plc || First and Final Dividend of Ksh.0.65 announced on October 29, 2024; Book closure November 28, 2024; Payment is February 13, 2025."
+    },
+    "record_date": {
+      "value": "2024-11-28",
+      "span": "Kengen Plc || First and Final Dividend of Ksh.0.65 announced on October 29, 2024; Book closure November 28, 2024; Payment is February 13, 2025."
+    },
+    "payment_date": {
+      "value": "2025-02-13",
+      "span": "Kengen Plc || First and Final Dividend of Ksh.0.65 announced on October 29, 2024; Book closure November 28, 2024; Payment is February 13, 2025."
+    }
+  },
+  "KEGN-2025-02-13-cdsc-final-2024-paid": {
+    "status": {
+      "value": "paid",
+      "span": "18 | 2024 Final | 28 Nov 24 | 13 Feb 25 | Kshs.0.65"
+    },
+    "amount": {
+      "value": "0.65",
+      "span": "18 | 2024 Final | 28 Nov 24 | 13 Feb 25 | Kshs.0.65"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "18 | 2024 Final | 28 Nov 24 | 13 Feb 25 | Kshs.0.65"
+    },
+    "record_date": {
+      "value": "2024-11-28",
+      "span": "18 | 2024 Final | 28 Nov 24 | 13 Feb 25 | Kshs.0.65"
+    },
+    "payment_date": {
+      "value": "2025-02-13",
+      "span": "18 | 2024 Final | 28 Nov 24 | 13 Feb 25 | Kshs.0.65"
+    }
+  },
+  "KPLC-2024-10-29-cdsc-final-2024-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "Kenya Power and Lighting Co Plc || Final Dividend Ksh.0.70 announced on October 29, 2024; Book closure is December 02, 2024; Payment is January 31, 2025."
+    },
+    "amount": {
+      "value": "0.7",
+      "span": "Kenya Power and Lighting Co Plc || Final Dividend Ksh.0.70 announced on October 29, 2024; Book closure is December 02, 2024; Payment is January 31, 2025."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kenya Power and Lighting Co Plc || Final Dividend Ksh.0.70 announced on October 29, 2024; Book closure is December 02, 2024; Payment is January 31, 2025."
+    },
+    "record_date": {
+      "value": "2024-12-02",
+      "span": "Kenya Power and Lighting Co Plc || Final Dividend Ksh.0.70 announced on October 29, 2024; Book closure is December 02, 2024; Payment is January 31, 2025."
+    },
+    "payment_date": {
+      "value": "2025-01-31",
+      "span": "Kenya Power and Lighting Co Plc || Final Dividend Ksh.0.70 announced on October 29, 2024; Book closure is December 02, 2024; Payment is January 31, 2025."
+    }
+  },
+  "KPLC-2025-01-31-cdsc-final-2024-paid": {
+    "status": {
+      "value": "paid",
+      "span": "Kenya Power and Lighting Co Plc || Final Dividend Ksh.0.70 announced on October 29, 2024; Book closure is December 02, 2024; Payment is January 31, 2025."
+    },
+    "amount": {
+      "value": "0.7",
+      "span": "Kenya Power and Lighting Co Plc || Final Dividend Ksh.0.70 announced on October 29, 2024; Book closure is December 02, 2024; Payment is January 31, 2025."
+    },
+    "currency": {
+      "value": "KES",
+      "span": "Kenya Power and Lighting Co Plc || Final Dividend Ksh.0.70 announced on October 29, 2024; Book closure is December 02, 2024; Payment is January 31, 2025."
+    },
+    "record_date": {
+      "value": "2024-12-02",
+      "span": "Kenya Power and Lighting Co Plc || Final Dividend Ksh.0.70 announced on October 29, 2024; Book closure is December 02, 2024; Payment is January 31, 2025."
+    },
+    "payment_date": {
+      "value": "2025-01-31",
+      "span": "Kenya Power and Lighting Co Plc || Final Dividend Ksh.0.70 announced on October 29, 2024; Book closure is December 02, 2024; Payment is January 31, 2025."
+    }
+  },
+  "KPLC-2025-11-25-nse-final-2025-prop": {
+    "status": {
+      "value": "proposed",
+      "span": "KPLC Ord 2.50; KE0000000349; announced a Final Dividend of Kes.0.80 on 07-Oct-2025; Books Closure; 02-Dec-2025; Payment date; 30-Jan-2026"
+    },
+    "amount": {
+      "value": "0.8",
+      "span": "KPLC Ord 2.50; KE0000000349; announced a Final Dividend of Kes.0.80 on 07-Oct-2025; Books Closure; 02-Dec-2025; Payment date; 30-Jan-2026"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KPLC Ord 2.50; KE0000000349; announced a Final Dividend of Kes.0.80 on 07-Oct-2025; Books Closure; 02-Dec-2025; Payment date; 30-Jan-2026"
+    },
+    "record_date": {
+      "value": "2025-12-02",
+      "span": "KPLC Ord 2.50; KE0000000349; announced a Final Dividend of Kes.0.80 on 07-Oct-2025; Books Closure; 02-Dec-2025; Payment date; 30-Jan-2026"
+    },
+    "payment_date": {
+      "value": "2026-01-30",
+      "span": "KPLC Ord 2.50; KE0000000349; announced a Final Dividend of Kes.0.80 on 07-Oct-2025; Books Closure; 02-Dec-2025; Payment date; 30-Jan-2026"
+    }
+  },
+  "KPLC-2026-01-30-nse-final-2025-paid": {
+    "status": {
+      "value": "paid",
+      "span": "KPLC Ord 2.50; KE0000000349; announced a Final Dividend of Kes.0.80 on 07-Oct-2025; Books Closure; 02-Dec-2025; Payment date; 30-Jan-2026"
+    },
+    "amount": {
+      "value": "0.8",
+      "span": "KPLC Ord 2.50; KE0000000349; announced a Final Dividend of Kes.0.80 on 07-Oct-2025; Books Closure; 02-Dec-2025; Payment date; 30-Jan-2026"
+    },
+    "currency": {
+      "value": "KES",
+      "span": "KPLC Ord 2.50; KE0000000349; announced a Final Dividend of Kes.0.80 on 07-Oct-2025; Books Closure; 02-Dec-2025; Payment date; 30-Jan-2026"
+    },
+    "record_date": {
+      "value": "2025-12-02",
+      "span": "KPLC Ord 2.50; KE0000000349; announced a Final Dividend of Kes.0.80 on 07-Oct-2025; Books Closure; 02-Dec-2025; Payment date; 30-Jan-2026"
+    },
+    "payment_date": {
+      "value": "2026-01-30",
+      "span": "KPLC Ord 2.50; KE0000000349; announced a Final Dividend of Kes.0.80 on 07-Oct-2025; Books Closure; 02-Dec-2025; Payment date; 30-Jan-2026"
+    }
+  }
+}

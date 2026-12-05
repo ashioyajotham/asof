@@ -1,8 +1,8 @@
 """Point-in-time cross-sectional factor portfolio backtester (zero look-ahead, chronological revisions, broker-free)."""
 
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from decimal import Decimal
 from math import isfinite
@@ -10,13 +10,24 @@ from pathlib import Path
 
 from .data import number
 from .dividends import load_corpus
-from .factors import FACTOR_NAMES, compute_composite_scores, compute_factor_panel, parse_factor_blend
+from .factors import (
+    FACTOR_NAMES,
+    compute_composite_scores,
+    compute_factor_panel,
+    infer_asset_class,
+    load_catalog_splits,
+    load_instrument_meta,
+    parse_factor_blend,
+    resolve_sector,
+)
 from .risk import (
+    KENYA_TAX_PROFILES,
     benchmark_attribution,
     concentration_metrics,
     days_to_exit,
     drawdown,
     period_rf_series,
+    resolve_tax_profile,
     sharpe_ratio,
     sortino_ratio,
 )
@@ -29,6 +40,7 @@ REBALANCE_SCHEDULES = ("daily", "weekly", "monthly", "quarterly")
 DIRECTIONS = ("top", "bottom")
 WEIGHTINGS = ("equal", "rank")
 DIVIDEND_MODES = ("strict", "scenario")
+RECORD_DATE_CONVENTIONS = ("nse_books_closure", "settled_register")
 
 
 @dataclass(frozen=True)
@@ -41,6 +53,7 @@ class FactorBacktestConfig:
     rebalance: str = "monthly"
     rank_buffer: int = 0
     min_adv: float = 0.0
+    common_equity_only: bool = True
     cash: Decimal = Decimal("1000000")
     fee_bps: Decimal = Decimal("10")
     slippage_bps: Decimal = Decimal("5")
@@ -49,10 +62,12 @@ class FactorBacktestConfig:
     max_sector_weight: Decimal | None = None
     include_dividends: bool = True
     dividend_mode: str = "strict"
-    ex_lag_sessions: int = 1
-    wht_pct: Decimal = Decimal("5")
+    record_date_convention: str = "nse_books_closure"
+    ex_lag_sessions: int | None = None
+    tax_profile: str | None = None
+    wht_pct: Decimal | None = None
     risk_free_rate: float = 0.0
-    rf_wht_pct: float = 15.0
+    rf_wht_pct: float | None = None
     rf_schedule: tuple | list | None = None
     periods_per_year: int = 252
     start: str | None = None
@@ -71,8 +86,14 @@ class FactorBacktestConfig:
             raise ValueError(f"rebalance must be one of {', '.join(REBALANCE_SCHEDULES)}")
         if self.dividend_mode not in DIVIDEND_MODES:
             raise ValueError(f"dividend_mode must be one of {', '.join(DIVIDEND_MODES)}")
-        if self.ex_lag_sessions < 0:
+        if self.record_date_convention not in RECORD_DATE_CONVENTIONS:
+            raise ValueError(f"record_date_convention must be one of {', '.join(RECORD_DATE_CONVENTIONS)}")
+        if self.ex_lag_sessions is not None and self.ex_lag_sessions < 0:
             raise ValueError("ex_lag_sessions must be non-negative")
+        eff_profile = self.tax_profile or "resident_individual"
+        tax = resolve_tax_profile(eff_profile, wht_pct=self.wht_pct, rf_wht_pct=self.rf_wht_pct)
+        object.__setattr__(self, "wht_pct", tax["dividend_wht_pct"])
+        object.__setattr__(self, "rf_wht_pct", tax["rf_wht_pct"])
         if self.top_n <= 0:
             raise ValueError("top_n must be positive")
         if self.rank_buffer < 0:
@@ -224,13 +245,30 @@ def _load_catalog_dividend_revisions(catalog_dir):
 
 
 def _lagged_ex_date(sessions, record_date, ex_lag_sessions):
-    """Map a book-closure/record date to the ex-dividend trading session using declared settlement lag."""
+    """Map a settled register record date to the ex-dividend trading session using declared settlement lag."""
     if ex_lag_sessions <= 0:
         return record_date
     pos = bisect_left(sessions, record_date)
     if pos - ex_lag_sessions >= 0:
         return sessions[pos - ex_lag_sessions]
     return (date.fromisoformat(record_date) - timedelta(days=ex_lag_sessions)).isoformat()
+
+
+def _nse_ex_date_after_books_closure(sessions, books_closure_date):
+    """Map an NSE Books Closure date (last cum-dividend session `cd`) to the first ex-dividend session (`xd`)."""
+    pos = bisect_right(sessions, books_closure_date)
+    if pos < len(sessions):
+        return sessions[pos]
+    return (date.fromisoformat(books_closure_date) + timedelta(days=1)).isoformat()
+
+
+def _resolve_record_cutoff(sessions, record_date, cfg):
+    """Resolve eligibility cutoff session (first ex-dividend day) from record_date under configured market convention."""
+    if cfg.ex_lag_sessions is not None:
+        return _lagged_ex_date(sessions, record_date, cfg.ex_lag_sessions), f"record_date_minus_{cfg.ex_lag_sessions}s"
+    if cfg.record_date_convention == "nse_books_closure":
+        return _nse_ex_date_after_books_closure(sessions, record_date), "nse_books_closure_cd"
+    return _lagged_ex_date(sessions, record_date, 2), "settled_register_minus_2s"
 
 
 def _eligible_units_before(held_history, cutoff_day):
@@ -287,10 +325,12 @@ def _yearly_breakdown(ledger, bench_ledger, div_by_session, initial_cash, cfg):
     return out
 
 
-def _simulate_weights(universe, sessions, bars_by_session, target_schedule, cfg, *, catalog_revisions=()):
-    """Simulate cash-first next-session execution with multi-day carry-over and chronological PIT dividends."""
+def _simulate_weights(universe, sessions, bars_by_session, target_schedule, cfg,
+                      *, catalog_revisions=(), catalog_splits=None, sectors=None):
+    """Simulate cash-first next-session execution with multi-day carry-over and chronological PIT dividends/splits."""
     lots = {sym: number(ds.meta["lot_size"]) for sym, ds in universe.items()}
-    sectors = {sym: ds.meta.get("sector") or "Unclassified" for sym, ds in universe.items()}
+    sectors = sectors or {sym: ds.meta.get("sector") or "Unclassified" for sym, ds in universe.items()}
+    catalog_splits = catalog_splits or {}
     cash = cfg.cash
     units = {sym: ZERO for sym in universe}
     last_close = {}
@@ -329,18 +369,24 @@ def _simulate_weights(universe, sessions, bars_by_session, target_schedule, cfg,
                 last_close[sym] = bar.close
             recent_vols[sym].append(bar.volume)
 
-        # 0. Apply dataset-level splits before trading (conserving NAV & scaling pending orders).
+        # 0. Apply dataset-level and catalog splits strictly visible as of today's close before trading.
         for sym, bar in today_bars.items():
+            sym_splits = []
             for doc in universe[sym].documents:
-                if "split" not in doc or doc["available_at"] > bar.close_time:
-                    continue
-                action = doc["split"]
-                key = (sym, action["id"])
-                if key in applied_splits or action["status"] != "approved" or action["ex_date"] > session:
+                if "split" in doc and doc["available_at"] <= bar.close_time:
+                    act = doc["split"]
+                    if act.get("status") == "approved":
+                        sym_splits.append((str(act["id"]), act["ex_date"], act["numerator"], act["denominator"]))
+            for sp in catalog_splits.get(sym, ()):
+                if sp["available"] <= bar.close_time:
+                    sym_splits.append((str(sp["id"]), sp["ex_date"], sp["numerator"], sp["denominator"]))
+            for sid, ex_d, raw_num, raw_den in sym_splits:
+                key = (sym, sid)
+                if key in applied_splits or ex_d > session:
                     continue
                 applied_splits.add(key)
                 if units[sym] > 0:
-                    num, den = number(action["numerator"]), number(action["denominator"])
+                    num, den = number(str(raw_num)), number(str(raw_den))
                     lot = lots[sym]
                     old_u = units[sym]
                     new_u = ((old_u * num) // (den * lot)) * lot
@@ -417,8 +463,7 @@ def _simulate_weights(universe, sessions, bars_by_session, target_schedule, cfg,
                     entitlement_basis = "verified_ex_date"
                     unverified_events.pop(ev_key, None)
                 elif rec_raw:
-                    elig_cutoff = _lagged_ex_date(sessions, rec_raw, cfg.ex_lag_sessions)
-                    entitlement_basis = f"record_date_minus_{cfg.ex_lag_sessions}s"
+                    elig_cutoff, entitlement_basis = _resolve_record_cutoff(sessions, rec_raw, cfg)
                     unverified_events.pop(ev_key, None)
                 elif cfg.dividend_mode == "scenario":
                     elig_cutoff = min(st["last_notice_date"], pay_raw) if pay_raw else st["last_notice_date"]
@@ -612,14 +657,25 @@ def _simulate_weights(universe, sessions, bars_by_session, target_schedule, cfg,
 
 
 def backtest_factor(universe, cfg=None, *, catalog_dir=None):
-    """Run a point-in-time cross-sectional factor portfolio backtest against an equal-weight universe benchmark."""
+    """Run a point-in-time cross-sectional factor portfolio backtest against symmetric universe & subset benchmarks."""
     cfg = cfg or FactorBacktestConfig()
-    panel, _ = compute_factor_panel(universe, catalog_dir=catalog_dir, min_adv=cfg.min_adv)
-    sectors = {sym: ds.meta.get("sector") or "Unclassified" for sym, ds in universe.items()}
+    instruments = load_instrument_meta(catalog_dir)
+    active_universe = {
+        sym: ds for sym, ds in universe.items()
+        if not cfg.common_equity_only or infer_asset_class(sym, ds.meta, instruments) == "common_equity"
+    }
+    if not active_universe:
+        raise ValueError("no eligible listings remain in universe after instrument filter")
+
+    panel, _ = compute_factor_panel(
+        active_universe, catalog_dir=catalog_dir, min_adv=cfg.min_adv, common_equity_only=cfg.common_equity_only,
+    )
+    sectors = {sym: resolve_sector(sym, ds.meta, instruments) for sym, ds in active_universe.items()}
     catalog_revisions = _load_catalog_dividend_revisions(catalog_dir) if cfg.include_dividends else []
+    catalog_splits = load_catalog_splits(catalog_dir, universe=active_universe)
 
     bars_by_session = {}
-    for sym, ds in universe.items():
+    for sym, ds in active_universe.items():
         for bar in ds.bars:
             if cfg.start and bar.session < cfg.start:
                 continue
@@ -631,10 +687,24 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
     if len(sessions) < 2:
         raise ValueError("factor backtest requires at least 2 trading sessions in the selected window")
 
+    # 1. Strategy-invariant monthly Equal-Weight Universe Benchmark (starts on first liquid session, 0/0 index friction).
+    bench_schedule = {}
+    last_bench_bucket = None
+    for session in sessions[:-1]:
+        b_bucket = _bucket(session, "monthly")
+        if b_bucket == last_bench_bucket:
+            continue
+        eligible_all = sorted(panel.get(session, {}).keys())
+        if not eligible_all:
+            continue
+        last_bench_bucket = b_bucket
+        bench_schedule[session] = _target_weights(eligible_all, "equal", ONE)
+
+    # 2. Strategy schedule + Factor-Eligible Subset Equal-Weight Benchmark (isolates within-subset selection).
     reverse = cfg.direction == "top"
     active_factor = "composite" if cfg.factor_blend else cfg.factor
     strat_schedule = {}
-    bench_schedule = {}
+    subset_schedule = {}
     rebalance_log = []
     last_bucket = None
     prev_selected = []
@@ -672,10 +742,9 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
             sectors=sectors, max_sector_weight=cfg.max_sector_weight,
         )
         strat_schedule[session] = weights
+        subset_schedule[session] = _target_weights(sorted(s for s, _ in scored), "equal", ONE)
         prev_selected = selected
 
-        eligible_all = sorted(cross.keys())
-        bench_schedule[session] = _target_weights(eligible_all, "equal", ONE)
         rebalance_log.append({
             "signal_session": session,
             "eligible_count": len(scored),
@@ -689,11 +758,23 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
             f"(min_adv={cfg.min_adv}, sessions={len(sessions)})"
         )
 
-    strat = _simulate_weights(universe, sessions, bars_by_session, strat_schedule, cfg, catalog_revisions=catalog_revisions)
-    bench = _simulate_weights(universe, sessions, bars_by_session, bench_schedule, cfg, catalog_revisions=catalog_revisions)
+    bench_cfg = replace(cfg, fee_bps=ZERO, slippage_bps=ZERO)
+    strat = _simulate_weights(
+        active_universe, sessions, bars_by_session, strat_schedule, cfg,
+        catalog_revisions=catalog_revisions, catalog_splits=catalog_splits, sectors=sectors,
+    )
+    bench = _simulate_weights(
+        active_universe, sessions, bars_by_session, bench_schedule, bench_cfg,
+        catalog_revisions=catalog_revisions, catalog_splits=catalog_splits, sectors=sectors,
+    )
+    subset_bench = _simulate_weights(
+        active_universe, sessions, bars_by_session, subset_schedule, bench_cfg,
+        catalog_revisions=catalog_revisions, catalog_splits=catalog_splits, sectors=sectors,
+    )
 
     strat_navs = [cfg.cash, *(r["nav"] for r in strat["ledger"])]
     bench_navs = [cfg.cash, *(r["nav"] for r in bench["ledger"])]
+    subset_navs = [cfg.cash, *(r["nav"] for r in subset_bench["ledger"])]
     rf_rates = period_rf_series(
         sessions, risk_free_rate=cfg.risk_free_rate,
         rf_schedule=cfg.rf_schedule, periods_per_year=cfg.periods_per_year, rf_tax_pct=cfg.rf_wht_pct,
@@ -712,11 +793,17 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
     else:
         return_basis = "total_return_strict_net_of_costs_and_wht"
 
+    eff_tax = resolve_tax_profile(cfg.tax_profile or "resident_individual", wht_pct=cfg.wht_pct, rf_wht_pct=cfg.rf_wht_pct)
+    uni_attr = benchmark_attribution(strat_navs, bench_navs, periods_per_year=cfg.periods_per_year)
+    sub_attr = benchmark_attribution(strat_navs, subset_navs, periods_per_year=cfg.periods_per_year)
+
     return {
         "mode": "factor_backtest",
         "return_basis": return_basis,
         "dividend_mode": cfg.dividend_mode,
+        "record_date_convention": cfg.record_date_convention,
         "ex_lag_sessions": cfg.ex_lag_sessions,
+        "common_equity_only": cfg.common_equity_only,
         "price_basis": "raw_close_or_vwap",
         "factor": active_factor,
         "factor_blend": cfg.factor_blend,
@@ -740,10 +827,14 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
             "max_sector_weight": cfg.max_sector_weight,
             "include_dividends": cfg.include_dividends,
             "dividend_mode": cfg.dividend_mode,
+            "record_date_convention": cfg.record_date_convention,
             "ex_lag_sessions": cfg.ex_lag_sessions,
+            "common_equity_only": cfg.common_equity_only,
             "wht_pct": cfg.wht_pct,
         },
         "risk_conventions": {
+            "tax_profile": eff_tax["tax_profile"],
+            "tax_statute": eff_tax["statute"],
             "risk_free_rate_annual": float(cfg.risk_free_rate),
             "rf_wht_pct": float(cfg.rf_wht_pct),
             "rf_basis": "after_withholding_tax" if cfg.rf_wht_pct else "gross",
@@ -770,12 +861,13 @@ def backtest_factor(universe, cfg=None, *, catalog_dir=None):
         "unverified_dividend_events": strat["unverified_dividend_events"],
         "concentration": concentration_metrics(strat["final_weights"]),
         "sector_exposure": strat["sector_exposure"],
-        "benchmark_attribution": benchmark_attribution(strat_navs, bench_navs, periods_per_year=cfg.periods_per_year),
+        "benchmark_attribution": uni_attr,
+        "eligible_subset_attribution": sub_attr,
         "yearly": _yearly_breakdown(strat["ledger"], bench["ledger"], strat["div_by_session"], cfg.cash, cfg),
         "final_holdings": strat["holdings"],
         "rebalances": rebalance_log,
         "ledger": [
-            {**row, "benchmark_nav": b_row["nav"]}
-            for row, b_row in zip(strat["ledger"], bench["ledger"])
+            {**row, "benchmark_nav": b_row["nav"], "subset_benchmark_nav": s_row["nav"]}
+            for row, b_row, s_row in zip(strat["ledger"], bench["ledger"], subset_bench["ledger"])
         ],
     }

@@ -1,0 +1,450 @@
+{
+  "passage-01": {
+    "event": "EQTY-2025-final",
+    "split": "development"
+  },
+  "passage-02": {
+    "event": "EQTY-2025-final",
+    "split": "development"
+  },
+  "passage-03": {
+    "event": "EQTY-2024-final",
+    "split": "development"
+  },
+  "passage-04": {
+    "event": "EQTY-2024-final",
+    "split": "development"
+  },
+  "passage-05": {
+    "event": "EQTY-2023-final",
+    "split": "development"
+  },
+  "passage-06": {
+    "event": null,
+    "split": "development"
+  },
+  "passage-07": {
+    "event": "EABL-2025-final",
+    "split": "holdout"
+  },
+  "passage-08": {
+    "event": "EABL-2025-final",
+    "split": "holdout"
+  },
+  "passage-09": {
+    "event": "EABL-2025-interim",
+    "split": "holdout"
+  },
+  "passage-10": {
+    "event": "EABL-2025-interim",
+    "split": "holdout"
+  },
+  "passage-11": {
+    "event": "EABL-2023-final",
+    "split": "holdout"
+  },
+  "passage-12": {
+    "event": "EABL-2023-final",
+    "split": "holdout"
+  },
+  "passage-13": {
+    "event": "EABL-2024-final",
+    "split": "holdout"
+  },
+  "passage-14": {
+    "event": "KPLC-2026-final",
+    "split": "development"
+  },
+  "passage-15": {
+    "event": "KPLC-2026-interim",
+    "split": "development"
+  },
+  "passage-16": {
+    "event": "KPLC-2025-final",
+    "split": "development"
+  },
+  "passage-17": {
+    "event": "KPLC-2025-interim",
+    "split": "development"
+  },
+  "passage-18": {
+    "event": "KPLC-2024-final",
+    "split": "development"
+  },
+  "passage-19": {
+    "event": "KPLC-2026-interim",
+    "split": "development"
+  },
+  "passage-20": {
+    "event": "KPLC-2026-final",
+    "split": "development"
+  },
+  "passage-21": {
+    "event": "IMH-2021-annual",
+    "split": "holdout"
+  },
+  "passage-22": {
+    "event": "IMH-2022-annual",
+    "split": "holdout"
+  },
+  "passage-23": {
+    "event": "IMH-2025-final",
+    "split": "holdout"
+  },
+  "passage-24": {
+    "event": "IMH-2025-interim",
+    "split": "holdout"
+  },
+  "passage-25": {
+    "event": "IMH-2024-final",
+    "split": "holdout"
+  },
+  "passage-26": {
+    "event": "KEGN-2026-final",
+    "split": "holdout"
+  },
+  "passage-27": {
+    "event": "KEGN-2025-final",
+    "split": "holdout"
+  },
+  "passage-28": {
+    "event": "KEGN-2025-final",
+    "split": "holdout"
+  },
+  "passage-29": {
+    "event": "KEGN-2024-final",
+    "split": "holdout"
+  },
+  "passage-30": {
+    "event": "KEGN-2023-final",
+    "split": "holdout"
+  },
+  "passage-31": {
+    "event": "SCOM-2024-final",
+    "split": "development"
+  },
+  "passage-32": {
+    "event": "SCOM-2025-final",
+    "split": "development"
+  },
+  "passage-33": {
+    "event": "SCOM-2025-final",
+    "split": "development"
+  },
+  "passage-34": {
+    "event": "KCB-2024-final",
+    "split": "development"
+  },
+  "passage-35": {
+    "event": "KCB-2025-final",
+    "split": "development"
+  },
+  "passage-36": {
+    "event": "BAT-2024-final",
+    "split": "prospective"
+  },
+  "passage-37": {
+    "event": "BAT-2025-final",
+    "split": "prospective"
+  },
+  "passage-38": {
+    "event": "BAT-2024-interim",
+    "split": "prospective"
+  },
+  "passage-39": {
+    "event": "SCBK-2024-final",
+    "split": "prospective"
+  },
+  "passage-40": {
+    "event": "SCBK-2024-interim",
+    "split": "prospective"
+  },
+  "passage-41": {
+    "event": "SCBK-2021-final",
+    "split": "prospective"
+  },
+  "passage-42": {
+    "event": null,
+    "split": "prospective"
+  },
+  "SCBK-2025-03-19-event-001": {
+    "event": "SCBK-2024-final",
+    "split": "prospective"
+  },
+  "SCBK-2025-03-19-event-002": {
+    "event": "SCBK-2024-interim",
+    "split": "prospective"
+  },
+  "SCBK-2022-03-14-event-001": {
+    "event": null,
+    "split": "prospective"
+  },
+  "SCBK-2022-03-14-event-002": {
+    "event": null,
+    "split": "prospective"
+  },
+  "KPLC-2025-10-06-event-001": {
+    "event": "KPLC-2025-interim",
+    "split": "development"
+  },
+  "KPLC-2025-10-06-event-002": {
+    "event": "KPLC-2025-final",
+    "split": "development"
+  },
+  "IMH-2026-05-21-event-001": {
+    "event": "IMH-2025-final",
+    "split": "holdout"
+  },
+  "BAT-2024-07-25-cdsc-entitlement-001": {
+    "event": "BAT-2024-interim",
+    "split": "prospective"
+  },
+  "EABL-2024-09-13-agm-entitlement-001": {
+    "event": "EABL-2024-final",
+    "split": "holdout"
+  },
+  "EABL-2025-08-20-agm-notice-001": {
+    "event": "EABL-2025-final",
+    "split": "holdout"
+  },
+  "EQTY-2024-03-27-cdsc-entitlement-001": {
+    "event": "EQTY-2023-final",
+    "split": "development"
+  },
+  "EQTY-2025-06-25-agm-entitlement-001": {
+    "event": "EQTY-2024-final",
+    "split": "development"
+  },
+  "EQTY-2026-03-23-nse-entitlement-001": {
+    "event": "EQTY-2025-final",
+    "split": "development"
+  },
+  "IMH-2025-11-25-nse-entitlement-001": {
+    "event": "IMH-2025-interim",
+    "split": "holdout"
+  },
+  "KCB-2025-04-15-nse-entitlement-001": {
+    "event": "KCB-2024-final",
+    "split": "development"
+  },
+  "KEGN-2024-02-16-ir-entitlement-001": {
+    "event": "KEGN-2023-final",
+    "split": "holdout"
+  },
+  "KEGN-2025-11-25-nse-entitlement-001": {
+    "event": "KEGN-2025-final",
+    "split": "holdout"
+  },
+  "KEGN-2026-10-29-agm-entitlement-001": {
+    "event": "KEGN-2026-final",
+    "split": "holdout"
+  },
+  "KPLC-2025-02-28-nse-entitlement-001": {
+    "event": "KPLC-2025-interim",
+    "split": "development"
+  },
+  "KPLC-2026-03-23-nse-entitlement-001": {
+    "event": "KPLC-2026-interim",
+    "split": "development"
+  },
+  "SCBK-2024-08-22-cdsc-entitlement-001": {
+    "event": "SCBK-2024-interim",
+    "split": "prospective"
+  },
+  "SCOM-2024-07-25-agm-entitlement-001": {
+    "event": "SCOM-2024-final",
+    "split": "development"
+  },
+  "EABL-2023-08-22-agm-interim-001": {
+    "event": "EABL-2023-interim",
+    "split": "prospective"
+  },
+  "EABL-2024-01-26-cdsc-interim-2024": {
+    "event": "EABL-2024-interim",
+    "split": "prospective"
+  },
+  "EABL-2026-03-23-nse-interim-2026": {
+    "event": "EABL-2026-interim",
+    "split": "prospective"
+  },
+  "SCOM-2024-02-22-cdsc-interim-2024": {
+    "event": "SCOM-2024-interim",
+    "split": "prospective"
+  },
+  "SCOM-2025-02-28-nse-interim-2025": {
+    "event": "SCOM-2025-interim",
+    "split": "prospective"
+  },
+  "SCOM-2026-03-23-nse-interim-2026": {
+    "event": "SCOM-2026-interim",
+    "split": "prospective"
+  },
+  "ABSA-2024-08-26-cdsc-interim-2024": {
+    "event": "ABSA-2024-interim",
+    "split": "prospective"
+  },
+  "ABSA-2026-09-01-cdsc-interim-2026": {
+    "event": "ABSA-2026-interim",
+    "split": "prospective"
+  },
+  "KCB-2024-08-22-cdsc-interim-2024": {
+    "event": "KCB-2024-interim",
+    "split": "prospective"
+  },
+  "KCB-2026-09-01-cdsc-interim-2026": {
+    "event": "KCB-2026-interim",
+    "split": "prospective"
+  },
+  "SBIC-2024-07-08-cdsc-interim-2024": {
+    "event": "SBIC-2024-interim",
+    "split": "prospective"
+  },
+  "SBIC-2026-09-01-cdsc-interim-2026": {
+    "event": "SBIC-2026-interim",
+    "split": "prospective"
+  },
+  "IMH-2024-11-20-cdsc-interim-2024": {
+    "event": "IMH-2024-interim",
+    "split": "prospective"
+  },
+  "COOP-2025-11-25-nse-interim-2025": {
+    "event": "COOP-2025-interim",
+    "split": "prospective"
+  },
+  "ABSA-2024-03-18-cdsc-final-2023-prop": {
+    "event": "ABSA-2023-final",
+    "split": "prospective"
+  },
+  "ABSA-2024-05-23-cdsc-final-2023-paid": {
+    "event": "ABSA-2023-final",
+    "split": "prospective"
+  },
+  "ABSA-2025-04-15-nse-final-2024-prop": {
+    "event": "ABSA-2024-final",
+    "split": "prospective"
+  },
+  "ABSA-2025-05-22-nse-final-2024-paid": {
+    "event": "ABSA-2024-final",
+    "split": "prospective"
+  },
+  "COOP-2024-03-21-cdsc-final-2023-prop": {
+    "event": "COOP-2023-final",
+    "split": "prospective"
+  },
+  "COOP-2024-06-10-cdsc-final-2023-paid": {
+    "event": "COOP-2023-final",
+    "split": "prospective"
+  },
+  "COOP-2025-04-15-nse-final-2024-prop": {
+    "event": "COOP-2024-final",
+    "split": "prospective"
+  },
+  "COOP-2025-06-10-nse-final-2024-paid": {
+    "event": "COOP-2024-final",
+    "split": "prospective"
+  },
+  "NCBA-2024-03-27-cdsc-final-2023-prop": {
+    "event": "NCBA-2023-final",
+    "split": "prospective"
+  },
+  "NCBA-2024-05-29-cdsc-final-2023-paid": {
+    "event": "NCBA-2023-final",
+    "split": "prospective"
+  },
+  "NCBA-2025-04-15-nse-final-2024-prop": {
+    "event": "NCBA-2024-final",
+    "split": "prospective"
+  },
+  "NCBA-2025-05-28-nse-final-2024-paid": {
+    "event": "NCBA-2024-final",
+    "split": "prospective"
+  },
+  "SBIC-2024-03-06-cdsc-final-2023-prop": {
+    "event": "SBIC-2023-final",
+    "split": "prospective"
+  },
+  "SBIC-2024-06-06-cdsc-final-2023-paid": {
+    "event": "SBIC-2023-final",
+    "split": "prospective"
+  },
+  "DTK-2024-03-27-cdsc-final-2023-prop": {
+    "event": "DTK-2023-final",
+    "split": "prospective"
+  },
+  "DTK-2024-06-28-cdsc-final-2023-paid": {
+    "event": "DTK-2023-final",
+    "split": "prospective"
+  },
+  "DTK-2025-04-15-nse-final-2024-prop": {
+    "event": "DTK-2024-final",
+    "split": "prospective"
+  },
+  "DTK-2025-06-27-nse-final-2024-paid": {
+    "event": "DTK-2024-final",
+    "split": "prospective"
+  },
+  "SCBK-2024-03-12-cdsc-final-2023-prop": {
+    "event": "SCBK-2023-final",
+    "split": "prospective"
+  },
+  "SCBK-2024-05-30-cdsc-final-2023-paid": {
+    "event": "SCBK-2023-final",
+    "split": "prospective"
+  },
+  "SCBK-2025-04-15-nse-final-2024-prop": {
+    "event": "SCBK-2024-final",
+    "split": "prospective"
+  },
+  "SCBK-2025-05-28-nse-final-2024-paid": {
+    "event": "SCBK-2024-final",
+    "split": "prospective"
+  },
+  "BAT-2024-02-15-cdsc-final-2023-prop": {
+    "event": "BAT-2023-final",
+    "split": "prospective"
+  },
+  "BAT-2024-06-26-cdsc-final-2023-paid": {
+    "event": "BAT-2023-final",
+    "split": "prospective"
+  },
+  "BAT-2025-04-15-nse-final-2024-prop": {
+    "event": "BAT-2024-final",
+    "split": "prospective"
+  },
+  "BAT-2025-06-25-nse-final-2024-paid": {
+    "event": "BAT-2024-final",
+    "split": "prospective"
+  },
+  "IMH-2025-04-15-nse-final-2024-prop": {
+    "event": "IMH-2024-final",
+    "split": "holdout"
+  },
+  "IMH-2025-05-22-nse-final-2024-paid": {
+    "event": "IMH-2024-final",
+    "split": "holdout"
+  },
+  "KEGN-2024-10-29-cdsc-final-2024-prop": {
+    "event": "KEGN-2024-final",
+    "split": "holdout"
+  },
+  "KEGN-2025-02-13-cdsc-final-2024-paid": {
+    "event": "KEGN-2024-final",
+    "split": "holdout"
+  },
+  "KPLC-2024-10-29-cdsc-final-2024-prop": {
+    "event": "KPLC-2024-final",
+    "split": "development"
+  },
+  "KPLC-2025-01-31-cdsc-final-2024-paid": {
+    "event": "KPLC-2024-final",
+    "split": "development"
+  },
+  "KPLC-2025-11-25-nse-final-2025-prop": {
+    "event": "KPLC-2025-final",
+    "split": "development"
+  },
+  "KPLC-2026-01-30-nse-final-2025-paid": {
+    "event": "KPLC-2025-final",
+    "split": "development"
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "id": "asof-nse-holdout-2027-v3",
+  "frozen_at": "2026-12-05",
+  "supersedes": {
+    "id": "asof-nse-holdout-2027-v2",
+    "sha256": "9f32f8074f3d608eb8fe47def0a38a785ee5ac4b538426f5ad7c5caefa5abdc1"
+  },
+  "amendment_reason": "v3 records four pre-holdout mechanics fixes audited in v0.8.2 while 0 of 250 holdout sessions exist: (1) NSE Books Closure convention (record_date is last cum-dividend session cd, next session is xd, preventing ex_lag_sessions=1 cum-dividend sniping), (2) common-equity-only universe filtering (excluding ETFs, REITs, preference shares, and rights), (3) point-in-time split/bonus-issue and total-return adjustments in Rank-IC and portfolio accounting, and (4) strategy-invariant equal-weight common-equity benchmark attribution plus public catalog path data/nse-catalog. All 8 hypotheses, decision thresholds, and predictions are unchanged from v1 and v2.",
+  "exploration_data_end": "2026-11-24",
+  "exploration_universe_sha256": "646ea41e4e263610920ed3c61e3bfaa80fe296de477a1fc1c27ab909298a72df",
+  "exploration_canonical_bars_sha256": "9667e1bed4e6d5832f9465c27650c942d237d620e6b9c2db6b93f40ab4472228",
+  "catalog": "data/nse-catalog",
+  "holdout": {
+    "start": "2026-11-25",
+    "min_sessions": 250
+  },
+  "risk_free": "docs/cbk-91d-tbill-rates.csv, extended with CBK weekly 91-day auction rates for every holdout week before evaluation",
+  "tax_profile": "resident_individual",
+  "risk_free_wht_pct": 15,
+  "tax_basis": "Kenyan resident individual under Income Tax Act (Cap. 470): 5% final WHT on listed dividends (<12.5% stake), 0% CGT on CMA-licensed exchange share transfers (8th Sched.), 15% final WHT on CBK T-Bill interest (s. 35(5)).",
+  "common_equity_only": true,
+  "record_date_convention": "nse_books_closure",
+  "total_return_ic": true,
+  "power_note": "Pseudo-OOS 5d reversal had HAC t near -3.0 over 468 sessions. Scaling by sqrt(250/468) gives an expected |t| near 2.2 at the threshold, so H1 has only moderate power at 250 sessions. A miss at 250 sessions is weak evidence against, not proof of absence.",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "kind": "rank_ic",
+      "statement": "Among NSE common equities with 20D ADV >= 500k KES, 20-day losers outperform 20-day winners over the next 5 sessions, measured from the session after the signal, using only traded days.",
+      "factor": "momentum_20d",
+      "horizon": 5,
+      "skip": 1,
+      "require_trade": true,
+      "min_adv": 500000,
+      "prediction": "supported",
+      "decision": {
+        "expected_sign": "negative",
+        "min_abs_t": 2.0,
+        "max_q": 0.05
+      }
+    },
+    {
+      "id": "H2",
+      "kind": "rank_ic",
+      "statement": "H1 also holds in the liquid common-equity subset (20D ADV >= 2M KES).",
+      "factor": "momentum_20d",
+      "horizon": 5,
+      "skip": 1,
+      "require_trade": true,
+      "min_adv": 2000000,
+      "prediction": "supported",
+      "decision": {
+        "expected_sign": "negative",
+        "min_abs_t": 2.0,
+        "max_q": 0.05
+      }
+    },
+    {
+      "id": "H3",
+      "kind": "rank_ic",
+      "statement": "60-day losers outperform 60-day winners over the next 5 sessions (skip 1, traded days, ADV >= 500k KES).",
+      "factor": "momentum_60d",
+      "horizon": 5,
+      "skip": 1,
+      "require_trade": true,
+      "min_adv": 500000,
+      "prediction": "supported",
+      "decision": {
+        "expected_sign": "negative",
+        "min_abs_t": 2.0,
+        "max_q": 0.05
+      }
+    },
+    {
+      "id": "H4",
+      "kind": "rank_ic",
+      "statement": "The 20-day reversal extends to a 20-session horizon (skip 1, traded days, ADV >= 500k KES).",
+      "factor": "momentum_20d",
+      "horizon": 20,
+      "skip": 1,
+      "require_trade": true,
+      "min_adv": 500000,
+      "prediction": "not_supported",
+      "decision": {
+        "expected_sign": "negative",
+        "min_abs_t": 2.0,
+        "max_q": 0.05
+      }
+    },
+    {
+      "id": "S1",
+      "kind": "strategy",
+      "statement": "A monthly long-only bottom-5 20-day reversal portfolio beats CBK 91-day T-Bills on a risk-adjusted basis after 180/15 bps costs.",
+      "config": {
+        "factor": "momentum_20d",
+        "direction": "bottom",
+        "top_n": 5,
+        "rebalance": "monthly",
+        "min_adv": 500000,
+        "max_weight": "0.35",
+        "max_sector_weight": "0.40",
+        "fee_bps": "180",
+        "slippage_bps": "15",
+        "dividend_mode": "strict",
+        "wht_pct": "5"
+      },
+      "prediction": "not_supported",
+      "decision": {
+        "metric": "sharpe_excess_rf",
+        "greater_than": 0
+      }
+    },
+    {
+      "id": "S2",
+      "kind": "strategy",
+      "statement": "A quarterly, rank-buffered bottom-5 20-day reversal portfolio beats the equal-weight liquid NSE common-equity benchmark after 180/15 bps costs.",
+      "config": {
+        "factor": "momentum_20d",
+        "direction": "bottom",
+        "top_n": 5,
+        "rebalance": "quarterly",
+        "rank_buffer": 5,
+        "min_adv": 500000,
+        "max_weight": "0.35",
+        "max_sector_weight": "0.40",
+        "fee_bps": "180",
+        "slippage_bps": "15",
+        "dividend_mode": "strict",
+        "wht_pct": "5"
+      },
+      "prediction": "not_supported",
+      "decision": {
+        "metric": "active_return",
+        "greater_than": 0
+      }
+    },
+    {
+      "id": "S3",
+      "kind": "strategy",
+      "statement": "A monthly top-3 dividend-yield portfolio beats the equal-weight liquid NSE common-equity benchmark after 180/15 bps costs.",
+      "config": {
+        "factor": "dividend_yield",
+        "direction": "top",
+        "top_n": 3,
+        "rebalance": "monthly",
+        "min_adv": 500000,
+        "max_weight": "0.40",
+        "max_sector_weight": "0.40",
+        "fee_bps": "180",
+        "slippage_bps": "15",
+        "dividend_mode": "strict",
+        "wht_pct": "5"
+      },
+      "prediction": "not_supported",
+      "decision": {
+        "metric": "active_return",
+        "greater_than": 0
+      }
+    },
+    {
+      "id": "S4",
+      "kind": "strategy",
+      "statement": "A monthly top-5 20-day momentum portfolio beats CBK 91-day T-Bills on a risk-adjusted basis after 180/15 bps costs.",
+      "config": {
+        "factor": "momentum_20d",
+        "direction": "top",
+        "top_n": 5,
+        "rebalance": "monthly",
+        "min_adv": 500000,
+        "max_weight": "0.35",
+        "max_sector_weight": "0.40",
+        "fee_bps": "180",
+        "slippage_bps": "15",
+        "dividend_mode": "strict",
+        "wht_pct": "5"
+      },
+      "prediction": "not_supported",
+      "decision": {
+        "metric": "sharpe_excess_rf",
+        "greater_than": 0
+      }
+    }
+  ]
+}

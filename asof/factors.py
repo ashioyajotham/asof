@@ -13,6 +13,104 @@ from .risk import days_to_exit
 
 FACTOR_NAMES = ("momentum_20d", "momentum_60d", "liquidity_adv20", "dividend_yield", "earnings_yield")
 MAX_EPS_AGE_DAYS = 450
+NON_COMMON_SECTORS = frozenset({"Exchange Traded Funds", "Real Estate Investment Trusts"})
+NON_COMMON_TICKERS = frozenset({"GLD", "SMWF", "ALP", "LAPR", "KPLC-P4", "KPLC-P7", "HFCK-R"})
+
+
+def load_instrument_meta(catalog_dir):
+    """Load optional instrument classification & sector metadata from catalog_dir/instruments.json."""
+    if not catalog_dir:
+        return {}
+    path = Path(catalog_dir) / "instruments.json"
+    if not path.is_file():
+        return {}
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return {str(k).upper(): v for k, v in raw.items()}
+
+
+def infer_asset_class(symbol, ds_meta=None, instruments=None):
+    """Classify a listing as common_equity vs non-common (etf, reit, preference, rights)."""
+    sym = str(symbol).upper()
+    if instruments and sym in instruments and instruments[sym].get("asset_class"):
+        return instruments[sym]["asset_class"]
+    if ds_meta and ds_meta.get("asset_class"):
+        return ds_meta["asset_class"]
+    sector = (ds_meta or {}).get("sector") or ""
+    if sector in NON_COMMON_SECTORS:
+        return "etf" if "Exchange Traded" in sector else "reit"
+    if sym.endswith("-R"):
+        return "rights"
+    if "-P" in sym:
+        return "preference"
+    if sym in NON_COMMON_TICKERS:
+        return "non_common"
+    return "common_equity"
+
+
+def resolve_sector(symbol, ds_meta=None, instruments=None):
+    """Resolve canonical sector preferring explicit dataset sector, falling back to catalog instruments.json."""
+    sym = str(symbol).upper()
+    sec = (ds_meta or {}).get("sector")
+    if sec and sec != "Unclassified":
+        return sec
+    if instruments and sym in instruments and instruments[sym].get("sector"):
+        return instruments[sym]["sector"]
+    return sec or "Unclassified"
+
+
+def load_catalog_splits(catalog_dir, universe=None):
+    """Index approved stock splits & bonus issues by symbol with strict point-in-time availability."""
+    by_sym = defaultdict(dict)
+    if universe:
+        for sym, ds in universe.items():
+            for doc in ds.documents:
+                if "split" not in doc:
+                    continue
+                act = doc["split"]
+                if act.get("status") != "approved":
+                    continue
+                sid = str(act["id"])
+                by_sym[sym.upper()][sid] = {
+                    "id": sid,
+                    "symbol": sym.upper(),
+                    "available": doc["available_at"],
+                    "avail_day": doc["available_at"].date().isoformat(),
+                    "ex_date": act["ex_date"],
+                    "numerator": float(act["numerator"]),
+                    "denominator": float(act["denominator"]),
+                }
+    if catalog_dir:
+        path = Path(catalog_dir) / "splits.json"
+        if path.is_file():
+            for act in json.loads(path.read_text(encoding="utf-8")):
+                if act.get("status") != "approved":
+                    continue
+                sym = str(act["symbol"]).upper()
+                sid = str(act["id"])
+                nday = date.fromisoformat(act["notice_date"])
+                avail = datetime.combine(nday + timedelta(days=1), time.min, NAIROBI)
+                by_sym[sym][sid] = {
+                    "id": sid,
+                    "symbol": sym,
+                    "available": avail,
+                    "avail_day": (nday + timedelta(days=1)).isoformat(),
+                    "ex_date": act["ex_date"],
+                    "numerator": float(act["numerator"]),
+                    "denominator": float(act["denominator"]),
+                }
+    return {sym: sorted(items.values(), key=lambda x: (x["ex_date"], x["id"])) for sym, items in by_sym.items()}
+
+
+def _split_multiplier_between(splits, earlier_day, current_day, as_of_time):
+    """Cumulative share-count multiplier (num/den) for splits with earlier_day < ex_date <= current_day visible at as_of_time."""
+    if not splits or earlier_day >= current_day:
+        return 1.0
+    mult = 1.0
+    for sp in splits:
+        if sp["available"] <= as_of_time and earlier_day < sp["ex_date"] <= current_day:
+            if sp["denominator"] > 0:
+                mult *= sp["numerator"] / sp["denominator"]
+    return mult
 
 
 def load_universe(root):
@@ -87,8 +185,8 @@ def _index_dividends(catalog_dir):
     return by_sym
 
 
-def _trailing_dividend_per_share(events_list, as_of_time, session_day):
-    """Sum latest approved/paid per-share dividends disclosed within trailing 365 days as of close_time."""
+def _trailing_dividend_per_share(events_list, as_of_time, session_day, splits=None):
+    """Sum latest approved/paid per-share dividends disclosed within trailing 365 days, normalized for intervening splits."""
     if not events_list:
         return None
     state = {}
@@ -99,6 +197,7 @@ def _trailing_dividend_per_share(events_list, as_of_time, session_day):
         cur["notice_date"] = nday
         cur["fields"].update(fields)
     window_start = session_day - timedelta(days=365)
+    curr_iso = session_day.isoformat()
     total = 0.0
     found = False
     for info in state.values():
@@ -106,7 +205,9 @@ def _trailing_dividend_per_share(events_list, as_of_time, session_day):
         status = (f.get("status") or {}).get("value")
         amount = (f.get("amount") or {}).get("value")
         if status in {"approved", "paid"} and amount and window_start < info["notice_date"] <= session_day:
-            total += float(amount)
+            ref_day = (f.get("record_date") or {}).get("value") or info["notice_date"].isoformat()
+            mult = _split_multiplier_between(splits, ref_day, curr_iso, as_of_time)
+            total += float(amount) / mult
             found = True
     return total if found else None
 
@@ -156,13 +257,15 @@ def _index_eps(catalog_dir):
     return dict(by_sym)
 
 
-def _latest_eps(eps_records, as_of_time, session_day, *, max_age_days=MAX_EPS_AGE_DAYS):
+def _latest_eps(eps_records, as_of_time, session_day, *, max_age_days=MAX_EPS_AGE_DAYS, splits=None):
     """Return comparable 12-month annualized or verified TTM EPS strictly visible as of close_time.
 
     Never mixes raw 6-month interim H1, 9-month Q3, 3-month Q1, or unknown-cadence EPS with 12-month annual EPS.
+    Adjusts pre-split EPS for any visible stock splits occurring after the EPS disclosure date.
     """
     if not eps_records:
         return None
+    curr_iso = session_day.isoformat()
     annual_by_year = {}
     h1_by_year = {}
     latest_annual = None
@@ -187,29 +290,38 @@ def _latest_eps(eps_records, as_of_time, session_day, *, max_age_days=MAX_EPS_AG
             h1_prev_val = h1_by_year[y - 1]["value"]
         if fy_prev is not None and h1_prev_val is not None:
             if (session_day - latest_h1["notice_day"]).days <= max_age_days:
-                return fy_prev["value"] + latest_h1["value"] - h1_prev_val
+                m_fy = _split_multiplier_between(splits, fy_prev["notice_day"].isoformat(), curr_iso, as_of_time)
+                m_h1 = _split_multiplier_between(splits, latest_h1["notice_day"].isoformat(), curr_iso, as_of_time)
+                return (fy_prev["value"] / m_fy) + ((latest_h1["value"] - h1_prev_val) / m_h1)
 
     # Priority 2: Latest annual (12-month) EPS within staleness window.
     if latest_annual is not None:
         if (session_day - latest_annual["notice_day"]).days <= max_age_days:
-            return latest_annual["value"]
+            mult = _split_multiplier_between(splits, latest_annual["notice_day"].isoformat(), curr_iso, as_of_time)
+            return latest_annual["value"] / mult
     return None
 
 
-def compute_factor_panel(universe, *, catalog_dir=None, min_adv=0.0, require_trade=False):
+def compute_factor_panel(universe, *, catalog_dir=None, min_adv=0.0, require_trade=False, common_equity_only=True):
     """Compute strictly point-in-time cross-sectional factors keyed by session -> symbol -> factor dict.
 
     require_trade=True drops zero-volume (stale-price) signal days from the cross-section.
+    common_equity_only=True excludes ETFs, REITs, preference shares, and tradable rights from equity cross-sections.
     """
     div_idx = _index_dividends(catalog_dir)
     eps_idx = _index_eps(catalog_dir)
+    instruments = load_instrument_meta(catalog_dir)
+    splits_by_sym = load_catalog_splits(catalog_dir, universe=universe)
     panel = defaultdict(dict)
     closes_by_sym = {}
 
     for sym, dataset in sorted(universe.items()):
+        if common_equity_only and infer_asset_class(sym, dataset.meta, instruments) != "common_equity":
+            continue
         bars = dataset.bars
         closes = [float(b.close) for b in bars]
         turnovers = [float(b.close * b.volume) for b in bars]
+        sym_splits = splits_by_sym.get(sym)
         closes_by_sym[sym] = {b.session: (i, closes[i]) for i, b in enumerate(bars)}
         for i, bar in enumerate(bars):
             adv_window = turnovers[max(0, i - 19):i + 1]
@@ -220,15 +332,17 @@ def compute_factor_panel(universe, *, catalog_dir=None, min_adv=0.0, require_tra
                 continue
             row = {"liquidity_adv20": adv20}
             if i >= 20 and closes[i - 20] > 0:
-                row["momentum_20d"] = (closes[i] / closes[i - 20]) - 1.0
+                m20 = _split_multiplier_between(sym_splits, bars[i - 20].session, bar.session, bar.close_time)
+                row["momentum_20d"] = (closes[i] * m20 / closes[i - 20]) - 1.0
             if i >= 60 and closes[i - 60] > 0:
-                row["momentum_60d"] = (closes[i] / closes[i - 60]) - 1.0
+                m60 = _split_multiplier_between(sym_splits, bars[i - 60].session, bar.session, bar.close_time)
+                row["momentum_60d"] = (closes[i] * m60 / closes[i - 60]) - 1.0
             if closes[i] > 0:
                 sess_day = date.fromisoformat(bar.session)
-                dps = _trailing_dividend_per_share(div_idx.get(sym), bar.close_time, sess_day)
+                dps = _trailing_dividend_per_share(div_idx.get(sym), bar.close_time, sess_day, splits=sym_splits)
                 if dps is not None:
                     row["dividend_yield"] = dps / closes[i]
-                eps = _latest_eps(eps_idx.get(sym), bar.close_time, sess_day)
+                eps = _latest_eps(eps_idx.get(sym), bar.close_time, sess_day, splits=sym_splits)
                 if eps is not None:
                     row["earnings_yield"] = eps / closes[i]
             panel[bar.session][sym] = row
@@ -290,11 +404,16 @@ def compute_composite_scores(cross, blend):
     return scores
 
 
-def evaluate_factors(universe, *, catalog_dir=None, horizons=(1, 5, 20), min_adv=0.0, blend=None):
+def evaluate_factors(universe, *, catalog_dir=None, horizons=(1, 5, 20), min_adv=0.0, blend=None, common_equity_only=True):
     """Evaluate cross-sectional factors (and optional composite blend) using Spearman Rank-IC and spreads."""
     parsed_blend = parse_factor_blend(blend)
-    panel, closes_by_sym = compute_factor_panel(universe, catalog_dir=catalog_dir, min_adv=min_adv)
+    panel, closes_by_sym = compute_factor_panel(
+        universe, catalog_dir=catalog_dir, min_adv=min_adv, common_equity_only=common_equity_only,
+    )
     bar_closes = {sym: [float(b.close) for b in ds.bars] for sym, ds in universe.items()}
+    bar_times = {sym: [b.close_time for b in ds.bars] for sym, ds in universe.items()}
+    bar_sessions = {sym: [b.session for b in ds.bars] for sym, ds in universe.items()}
+    splits_by_sym = load_catalog_splits(catalog_dir, universe=universe)
     sessions = sorted(panel)
 
     factor_list = list(FACTOR_NAMES)
@@ -320,7 +439,10 @@ def evaluate_factors(universe, *, catalog_dir=None, horizons=(1, 5, 20), min_adv
                     series = bar_closes[sym]
                     if idx + h >= len(series) or c0 <= 0:
                         continue
-                    fwd_ret = (series[idx + h] / c0) - 1.0
+                    mult = _split_multiplier_between(
+                        splits_by_sym.get(sym), session, bar_sessions[sym][idx + h], bar_times[sym][idx + h],
+                    )
+                    fwd_ret = ((series[idx + h] * mult) / c0) - 1.0
                     if isfinite(fwd_ret):
                         pairs.append((fval, fwd_ret))
                 if len(pairs) < 3:

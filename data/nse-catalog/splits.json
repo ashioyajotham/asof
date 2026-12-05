@@ -1,0 +1,28 @@
+[
+  {
+    "id": "KNRE-2024-bonus-1for1",
+    "symbol": "KNRE",
+    "action_type": "bonus_issue",
+    "status": "approved",
+    "notice_date": "2024-05-30",
+    "record_date": "2024-06-25",
+    "ex_date": "2024-06-26",
+    "numerator": 2,
+    "denominator": 1,
+    "source": "https://cdsckenya.com/corporate-actions/",
+    "quote": "Kenya Re Insurance :: Bonus issue of 1:1 announced on May 30, 2024; Book closure is June 25, 2024; Payment dates is August 9, 2024."
+  },
+  {
+    "id": "CIC-2025-bonus-1for10",
+    "symbol": "CIC",
+    "action_type": "bonus_issue",
+    "status": "approved",
+    "notice_date": "2025-03-28",
+    "record_date": "2025-04-22",
+    "ex_date": "2025-04-23",
+    "numerator": 11,
+    "denominator": 10,
+    "source": "https://www.nse.co.ke/wp-content/uploads/15-APR-25.pdf",
+    "quote": "CIC Insurance Group Plc; KE2000002317; announced a bonus issue of 1:10 on 28-Mar-2025; Books Closure; 22-Apr-2025; Payment Date 18-Jun-2025"
+  }
+]
